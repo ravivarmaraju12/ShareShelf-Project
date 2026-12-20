@@ -1,0 +1,21 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# secrets and local config
+.env
+.env.*
+!.env.example
+
+# uploads (KYC documents and item images)
+storage/
+
+# editor and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# logs
+*.log
