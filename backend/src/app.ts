@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env';
 import { db } from './config/db';
+import { errorHandler } from './middleware/errorHandler';
+import routes from './routes';
 
 const app = express();
 
@@ -24,5 +26,9 @@ app.get('/health/db', async (_req, res) => {
     res.status(500).json({ db: 'failed' });
   }
 });
+
+app.use('/api', routes);
+
+app.use(errorHandler);
 
 export default app;
