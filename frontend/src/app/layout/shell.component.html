@@ -1,0 +1,11 @@
+<mat-toolbar color="primary">
+  <span>ShareShelf</span>
+  <span class="spacer"></span>
+  @if (auth.user(); as user) {
+    <span class="name">{{ user.name }}</span>
+  }
+  <button mat-button type="button" (click)="logout()">Log out</button>
+</mat-toolbar>
+<main class="content">
+  <router-outlet />
+</main>

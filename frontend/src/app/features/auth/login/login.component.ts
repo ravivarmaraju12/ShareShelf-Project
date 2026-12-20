@@ -18,48 +18,8 @@ import { apiErrorMessage } from '../../../core/utils/api-error';
     MatInputModule,
     MatButtonModule,
   ],
-  template: `
-    <div class="page">
-      <mat-card class="card">
-        <mat-card-header>
-          <mat-card-title>Log in to ShareShelf</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input matInput type="email" formControlName="email" autocomplete="email" />
-              <mat-error>Enter a valid email</mat-error>
-            </mat-form-field>
-
-            <mat-form-field appearance="outline">
-              <mat-label>Password</mat-label>
-              <input matInput type="password" formControlName="password" autocomplete="current-password" />
-              <mat-error>Password is required</mat-error>
-            </mat-form-field>
-
-            @if (error()) {
-              <p class="error" role="alert">{{ error() }}</p>
-            }
-
-            <button mat-flat-button type="submit" [disabled]="loading()">
-              {{ loading() ? 'Logging in...' : 'Log in' }}
-            </button>
-          </form>
-        </mat-card-content>
-        <mat-card-actions>
-          <span>New here? <a routerLink="/register">Create an account</a></span>
-        </mat-card-actions>
-      </mat-card>
-    </div>
-  `,
-  styles: [`
-    .page { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-    .card { width: 100%; max-width: 420px; padding: 8px; }
-    form { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
-    .error { color: #b3261e; margin: 0; }
-    mat-card-actions { padding: 8px 16px 16px; }
-  `],
+  templateUrl: './login.component.html',
+  styleUrls: ['../auth-form.scss', './login.component.scss'],
 })
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);
