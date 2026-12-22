@@ -8,3 +8,16 @@
     <p>You are logged in. More features are coming soon.</p>
   </mat-card-content>
 </mat-card>
+
+@if (kycStatus(); as k) {
+  <mat-card class="kyc-card">
+    <mat-card-content>
+      @if (k.status === 'VERIFIED') {
+        <p>Your KYC details are submitted. You can use borrowing features.</p>
+      } @else {
+        <p>Submit your KYC details to start borrowing.</p>
+        <a mat-flat-button routerLink="/kyc">Go to KYC</a>
+      }
+    </mat-card-content>
+  </mat-card>
+}

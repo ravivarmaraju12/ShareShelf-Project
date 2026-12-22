@@ -22,6 +22,11 @@ export const routes: Routes = [
       import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
       {
+        path: 'kyc',
+        loadComponent: () =>
+          import('./features/kyc/kyc.component').then((m) => m.KycComponent),
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./features/home/home.component').then((m) => m.HomeComponent),

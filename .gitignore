@@ -19,3 +19,6 @@ storage/
 
 # logs
 *.log
+
+#md files
+agents.md

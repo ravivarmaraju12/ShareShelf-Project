@@ -1,0 +1,123 @@
+<div class="page">
+  @if (loadingStatus()) {
+    <p>Loading your KYC status...</p>
+  } @else {
+    @if (statusError()) {
+      <p class="error" role="alert">{{ statusError() }}</p>
+    }
+
+    <mat-card class="card">
+      <mat-card-header>
+        <mat-card-title>Identity details (KYC)</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @if (status(); as s) {
+          @if (s.status === 'VERIFIED') {
+            <p><span class="badge badge-ok">Submitted</span></p>
+            <dl class="details">
+              <dt>Full name</dt>
+              <dd>{{ s.full_name }}</dd>
+              <dt>Phone number</dt>
+              <dd>{{ s.phone_number }}</dd>
+              <dt>Document type</dt>
+              <dd>{{ typeLabel(s.identity_type) }}</dd>
+              <dt>Submitted on</dt>
+              <dd>{{ s.submitted_at | date: 'medium' }}</dd>
+            </dl>
+
+            @if (documentUrl(); as url) {
+              <img class="document" [src]="url" alt="Your submitted identity document" />
+              <button mat-stroked-button type="button" (click)="hideDocument()">Hide document</button>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="showDocument()"
+                [disabled]="documentLoading()"
+              >
+                {{ documentLoading() ? 'Loading...' : 'View submitted document' }}
+              </button>
+            }
+            @if (documentError()) {
+              <p class="error" role="alert">{{ documentError() }}</p>
+            }
+          } @else {
+            <p><span class="badge badge-warn">Not submitted</span></p>
+            <p>Submit your details below to use borrowing features.</p>
+          }
+        }
+        <p class="note">
+          ShareShelf only records the details and image you submit. It does not check whether the
+          document is genuine.
+        </p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="card">
+      <mat-card-header>
+        <mat-card-title>
+          {{ status()?.status === 'VERIFIED' ? 'Update your details' : 'Submit your details' }}
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>Full name</mat-label>
+            <input matInput formControlName="full_name" autocomplete="name" />
+            <mat-error>Name must be 2 to 100 characters</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Phone number</mat-label>
+            <input matInput formControlName="phone_number" autocomplete="tel" />
+            <mat-error>Enter 7 to 20 digits (you can use + ( ) - and spaces)</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Identity document type</mat-label>
+            <mat-select formControlName="identity_type">
+              @for (t of identityTypes; track t.value) {
+                <mat-option [value]="t.value">{{ t.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Select a document type</mat-error>
+          </mat-form-field>
+
+          <div class="file-box">
+            <input
+              #fileInput
+              class="hidden-input"
+              type="file"
+              accept="image/jpeg,image/png"
+              (change)="onFileSelected($event)"
+            />
+            <button mat-stroked-button type="button" (click)="fileInput.click()">
+              {{ file() ? 'Change image' : 'Choose document image' }}
+            </button>
+            <span class="hint">JPEG or PNG, up to {{ maxMb }} MB</span>
+            @if (file(); as f) {
+              <p class="file-name">{{ f.name }}</p>
+            }
+            @if (previewUrl(); as url) {
+              <img class="preview" [src]="url" alt="Preview of the selected document" />
+            }
+            @if (fileError()) {
+              <p class="error" role="alert">{{ fileError() }}</p>
+            }
+          </div>
+
+          @if (error()) {
+            <p class="error" role="alert">{{ error() }}</p>
+          }
+          @if (success()) {
+            <p class="success" role="status">{{ success() }}</p>
+          }
+
+          <button mat-flat-button type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Submitting...' : 'Submit' }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
+  }
+</div>
