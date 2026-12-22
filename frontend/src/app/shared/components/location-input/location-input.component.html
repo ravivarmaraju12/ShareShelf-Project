@@ -1,0 +1,28 @@
+<div class="location-input" [formGroup]="group()">
+  <div class="actions">
+    <button mat-stroked-button type="button" (click)="useMyLocation()" [disabled]="locating()">
+      {{ locating() ? 'Finding your location...' : 'Use my location' }}
+    </button>
+    <span class="hint">or enter the coordinates manually</span>
+  </div>
+
+  @if (locateError()) {
+    <p class="error" role="alert">{{ locateError() }}</p>
+  }
+
+  <div class="row">
+    <mat-form-field appearance="outline">
+      <mat-label>Latitude</mat-label>
+      <input matInput type="number" step="any" inputmode="decimal" formControlName="latitude" />
+      <mat-hint>-90 to 90</mat-hint>
+      <mat-error>Enter a latitude between -90 and 90</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Longitude</mat-label>
+      <input matInput type="number" step="any" inputmode="decimal" formControlName="longitude" />
+      <mat-hint>-180 to 180</mat-hint>
+      <mat-error>Enter a longitude between -180 and 180</mat-error>
+    </mat-form-field>
+  </div>
+</div>

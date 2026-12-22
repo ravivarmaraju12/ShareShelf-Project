@@ -8,6 +8,7 @@ dist/
 .env
 .env.*
 !.env.example
+/backend/certificates/mysql-public-key.pem
 
 # uploads (KYC documents and item images)
 storage/
