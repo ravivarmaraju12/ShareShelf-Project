@@ -1,0 +1,28 @@
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.card {
+  padding: 8px;
+}
+
+.note {
+  font-size: 0.875rem;
+  color: #5f6368;
+}
+
+.current {
+  margin: 8px 0 16px;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.success {
+  color: #1e6e3b;
+  margin: 8px 0 0;
+}

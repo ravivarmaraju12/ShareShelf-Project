@@ -1,0 +1,32 @@
+<div class="page">
+  <mat-card class="card">
+    <mat-card-header>
+      <mat-card-title>My location</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <p class="note">
+        Used to find items near you. It is kept only in this browser tab and is cleared when you
+        reload the page or log out. It is sent to the server only when you search for items.
+      </p>
+
+      @if (current(); as c) {
+        <p class="current">
+          Current location: <strong>{{ c.lat | number: '1.6-6' }}, {{ c.lng | number: '1.6-6' }}</strong>
+        </p>
+      } @else {
+        <p class="current">No location set yet.</p>
+      }
+
+      <app-location-input [group]="group" />
+
+      @if (saved()) {
+        <p class="success" role="status">Location saved.</p>
+      }
+
+      <div class="buttons">
+        <button mat-flat-button type="button" (click)="save()">Save location</button>
+        <button mat-button type="button" (click)="clear()" [disabled]="!current()">Clear</button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

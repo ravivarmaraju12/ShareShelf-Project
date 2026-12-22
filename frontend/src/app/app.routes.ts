@@ -27,6 +27,11 @@ export const routes: Routes = [
           import('./features/kyc/kyc.component').then((m) => m.KycComponent),
       },
       {
+        path: 'location',
+        loadComponent: () =>
+          import('./features/location/my-location.component').then((m) => m.MyLocationComponent),
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./features/home/home.component').then((m) => m.HomeComponent),
