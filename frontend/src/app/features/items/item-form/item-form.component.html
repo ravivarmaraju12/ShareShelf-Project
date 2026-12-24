@@ -1,0 +1,146 @@
+<div class="page">
+  <header>
+    <a class="back" mat-button routerLink="/items"><span aria-hidden="true">←</span> My items</a>
+    <h1 class="ss-heading">{{ isEdit() ? 'Edit item' : 'Add an item' }}</h1>
+    <p class="ss-lead">Add the details, pickup location, and photos for your listing.</p>
+  </header>
+
+  @if (loading()) {
+    <p class="ss-state" role="status">Loading item…</p>
+  } @else if (loadError()) {
+    <p class="ss-error" role="alert">{{ loadError() }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <section class="ss-panel details" aria-labelledby="details-heading">
+        <h2 id="details-heading">Item details</h2>
+        <div class="fields">
+          <mat-form-field class="wide" appearance="outline">
+            <mat-label>Item name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. Cordless drill" />
+            <mat-error>Name must be 2 to 120 characters</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Category</mat-label>
+            <mat-select formControlName="category_id">
+              @for (c of categories(); track c.id) {
+                <mat-option [value]="c.id">{{ c.name }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Select a category</mat-error>
+          </mat-form-field>
+          @if (categoriesError()) {
+            <p class="ss-error wide" role="alert">{{ categoriesError() }}</p>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>Condition</mat-label>
+            <mat-select formControlName="item_condition">
+              @for (c of conditions; track c.value) {
+                <mat-option [value]="c.value">{{ c.label }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>Select the condition</mat-error>
+          </mat-form-field>
+
+          <mat-form-field class="wide" appearance="outline">
+            <mat-label>Description</mat-label>
+            <textarea matInput rows="4" formControlName="description"></textarea>
+            <mat-hint>10 to 1000 characters</mat-hint>
+            <mat-error>Description must be 10 to 1000 characters</mat-error>
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="ss-panel section pickup" aria-labelledby="pickup-heading">
+        <h2 id="pickup-heading">Pickup location</h2>
+        <p class="note">
+          Use a neighborhood or area name, not a street address. Your exact pickup coordinates stay
+          private.
+        </p>
+        <mat-form-field appearance="outline">
+          <mat-label>Area name</mat-label>
+          <input matInput formControlName="approximate_location" />
+          <mat-hint>For example: Indiranagar, Bengaluru</mat-hint>
+          <mat-error>Enter the area name (2 to 150 characters)</mat-error>
+        </mat-form-field>
+        <app-location-input [group]="form.controls.pickup" />
+      </section>
+
+      <section class="ss-panel section photos" aria-labelledby="photos-heading">
+        <h2 id="photos-heading">Photos <span>Optional</span></h2>
+        <p class="note">
+          JPEG or PNG, up to {{ maxMb }} MB each, at most {{ maxImages }} per item. Location data
+          inside photos is removed when they are uploaded.
+        </p>
+
+        @if (existingImages().length > 0) {
+          <div class="thumbs">
+            @for (img of existingImages(); track img.id) {
+              <div class="thumb-box">
+                <img [src]="imageSrc(img)" alt="Item photo" />
+                <button
+                  mat-button
+                  type="button"
+                  (click)="removeExisting(img)"
+                  [disabled]="saving() || removingImageId() !== null"
+                >
+                  Remove
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (pending().length > 0) {
+          <div class="thumbs">
+            @for (p of pending(); track p.key) {
+              <div class="thumb-box">
+                <img [src]="p.previewUrl" alt="Photo to upload" />
+                @if (p.error) {
+                  <p class="ss-error" role="alert">{{ p.error }}</p>
+                }
+                <button mat-button type="button" (click)="removePending(p)" [disabled]="saving()">
+                  Remove
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        <input
+          #fileInput
+          class="hidden-input"
+          type="file"
+          accept="image/jpeg,image/png"
+          multiple
+          (change)="onFilesSelected($event)"
+        />
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="fileInput.click()"
+          [disabled]="remainingSlots() <= 0 || saving()"
+        >
+          Add photos ({{ remainingSlots() }} left)
+        </button>
+        @if (imageError()) {
+          <p class="ss-error" role="alert">{{ imageError() }}</p>
+        }
+      </section>
+
+      <div class="footer">
+        @if (error()) {
+          <p class="ss-error" role="alert">{{ error() }}</p>
+        }
+
+        <div class="buttons">
+          <button mat-flat-button type="submit" [disabled]="saving() || removingImageId() !== null">
+            {{ saving() ? 'Saving...' : 'Save item' }}
+          </button>
+          <a mat-button routerLink="/items">Cancel</a>
+        </div>
+      </div>
+    </form>
+  }
+</div>

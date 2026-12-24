@@ -13,16 +13,16 @@
 
 .hint {
   font-size: 0.875rem;
-  color: #5f6368;
+  color: var(--ss-muted);
 }
 
 .row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   gap: 12px;
 }
 
 .error {
-  color: #b3261e;
+  color: var(--ss-error);
   margin: 0;
 }

@@ -1,7 +1,16 @@
 <div class="page">
+  <aside class="welcome">
+    <p class="brand"><span aria-hidden="true">S</span> ShareShelf</p>
+    <p class="welcome-title">Good tools.<br />Better shared.</p>
+    <p>A community shelf for the tools and equipment you already own.</p>
+  </aside>
   <mat-card class="card">
     <mat-card-header>
-      <mat-card-title>Create your account</mat-card-title>
+      <div>
+        <p class="ss-eyebrow">Your ShareShelf account</p>
+        <h1 class="ss-heading">Create an account</h1>
+        <p class="ss-lead">Set up your own shelf of tools and equipment.</p>
+      </div>
     </mat-card-header>
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -32,12 +41,17 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Confirm password</mat-label>
-          <input matInput type="password" formControlName="confirmPassword" autocomplete="new-password" />
+          <input
+            matInput
+            type="password"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+          />
           <mat-error>Please confirm your password</mat-error>
         </mat-form-field>
 
         @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
-          <p class="error" role="alert">Passwords do not match</p>
+          <p class="ss-error" role="alert">Passwords do not match</p>
         }
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>

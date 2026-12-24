@@ -1,0 +1,90 @@
+<div class="page">
+  <div class="header">
+    <div>
+      <p class="ss-eyebrow">Your listings</p>
+      <h1 class="ss-heading">My items</h1>
+      <p class="ss-lead">Manage the tools and equipment you list on ShareShelf.</p>
+    </div>
+    <a mat-flat-button routerLink="/items/new">Add item</a>
+  </div>
+
+  @if (loading()) {
+    <p class="ss-state" role="status">Loading your items…</p>
+  } @else {
+    @if (error()) {
+      <p class="ss-error" role="alert">{{ error() }}</p>
+    }
+    @if (actionError()) {
+      <p class="ss-error" role="alert">{{ actionError() }}</p>
+    }
+
+    @if (items().length === 0 && !error()) {
+      <section class="ss-panel empty">
+        <p class="ss-eyebrow">Get started</p>
+        <h2>Your shelf is empty</h2>
+        <p>List a tool or a piece of equipment to start building your shelf.</p>
+        <a mat-stroked-button routerLink="/items/new">List your first item</a>
+      </section>
+    }
+
+    <div class="grid">
+      @for (item of items(); track item.id) {
+        <mat-card class="item">
+          <div class="media">
+            @if (thumbnail(item); as src) {
+              <img class="thumb" [src]="src" [alt]="'Photo of ' + item.name" />
+            } @else {
+              <div class="thumb placeholder">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 6h16v12H4z M4 15l4-4 4 4 2-2 6 5"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                No photo
+              </div>
+            }
+            <app-status-chip [status]="item.availability_status" />
+          </div>
+          <mat-card-content>
+            <p class="meta">
+              {{ item.category_name }} &middot; {{ conditionLabel(item.item_condition) }}
+            </p>
+            <h2>{{ item.name }}</h2>
+            <p class="area">
+              <span class="area-label">Pickup area</span> {{ item.approximate_location }}
+            </p>
+          </mat-card-content>
+          <mat-card-actions>
+            <a mat-stroked-button [routerLink]="['/items', item.id, 'edit']">Edit</a>
+            <button
+              mat-button
+              type="button"
+              (click)="toggleAvailability(item)"
+              [disabled]="busyId() !== null || item.availability_status === 'BORROWED'"
+              [attr.title]="
+                item.availability_status === 'BORROWED' ? 'A borrowed item cannot be changed' : null
+              "
+            >
+              {{ item.availability_status === 'AVAILABLE' ? 'Mark unavailable' : 'Mark available' }}
+            </button>
+            <button
+              mat-button
+              type="button"
+              class="delete"
+              (click)="confirmRemove(item)"
+              [disabled]="busyId() !== null || item.availability_status === 'BORROWED'"
+              [attr.title]="
+                item.availability_status === 'BORROWED' ? 'A borrowed item cannot be deleted' : null
+              "
+            >
+              Delete
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</div>

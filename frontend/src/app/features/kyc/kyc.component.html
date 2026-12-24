@@ -1,16 +1,19 @@
 <div class="page">
+  <header>
+    <p class="ss-eyebrow">Account</p>
+    <h1 class="ss-heading">Identity details</h1>
+    <p class="ss-lead">Manage the personal details and document you submit to ShareShelf.</p>
+  </header>
   @if (loadingStatus()) {
-    <p>Loading your KYC status...</p>
+    <p class="ss-state" role="status">Loading identity status…</p>
   } @else {
     @if (statusError()) {
-      <p class="error" role="alert">{{ statusError() }}</p>
+      <p class="ss-error" role="alert">{{ statusError() }}</p>
     }
 
-    <mat-card class="card">
-      <mat-card-header>
-        <mat-card-title>Identity details (KYC)</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
+    <div class="columns">
+      <section class="ss-panel status">
+        <h2>Submission status</h2>
         @if (status(); as s) {
           @if (s.status === 'VERIFIED') {
             <p><span class="badge badge-ok">Submitted</span></p>
@@ -27,7 +30,9 @@
 
             @if (documentUrl(); as url) {
               <img class="document" [src]="url" alt="Your submitted identity document" />
-              <button mat-stroked-button type="button" (click)="hideDocument()">Hide document</button>
+              <button mat-stroked-button type="button" (click)="hideDocument()">
+                Hide document
+              </button>
             } @else {
               <button
                 mat-stroked-button
@@ -39,27 +44,23 @@
               </button>
             }
             @if (documentError()) {
-              <p class="error" role="alert">{{ documentError() }}</p>
+              <p class="ss-error" role="alert">{{ documentError() }}</p>
             }
           } @else {
             <p><span class="badge badge-warn">Not submitted</span></p>
-            <p>Submit your details below to use borrowing features.</p>
+            <p>Use the form to submit your identity details.</p>
           }
         }
         <p class="note">
           ShareShelf only records the details and image you submit. It does not check whether the
           document is genuine.
         </p>
-      </mat-card-content>
-    </mat-card>
+      </section>
 
-    <mat-card class="card">
-      <mat-card-header>
-        <mat-card-title>
+      <section class="ss-panel">
+        <h2>
           {{ status()?.status === 'VERIFIED' ? 'Update your details' : 'Submit your details' }}
-        </mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
+        </h2>
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
           <mat-form-field appearance="outline">
             <mat-label>Full name</mat-label>
@@ -102,22 +103,22 @@
               <img class="preview" [src]="url" alt="Preview of the selected document" />
             }
             @if (fileError()) {
-              <p class="error" role="alert">{{ fileError() }}</p>
+              <p class="ss-error" role="alert">{{ fileError() }}</p>
             }
           </div>
 
           @if (error()) {
-            <p class="error" role="alert">{{ error() }}</p>
+            <p class="ss-error" role="alert">{{ error() }}</p>
           }
           @if (success()) {
-            <p class="success" role="status">{{ success() }}</p>
+            <p class="ss-success" role="status">{{ success() }}</p>
           }
 
           <button mat-flat-button type="submit" [disabled]="submitting()">
             {{ submitting() ? 'Submitting...' : 'Submit' }}
           </button>
         </form>
-      </mat-card-content>
-    </mat-card>
+      </section>
+    </div>
   }
 </div>

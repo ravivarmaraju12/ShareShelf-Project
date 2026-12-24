@@ -7,6 +7,7 @@
     "build": "tsc",
     "start": "node dist/src/server.js",
     "migrate": "knex --knexfile knexfile.ts migrate:latest",
+    "seed": "knex --knexfile knexfile.ts seed:run",
     "migrate:make": "knex --knexfile knexfile.ts migrate:make -x ts",
     "rollback": "knex --knexfile knexfile.ts migrate:rollback"
   },
@@ -25,6 +26,7 @@
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "mysql2": "^3.27.0",
+    "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {

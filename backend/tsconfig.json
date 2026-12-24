@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "migrations", "knexfile.ts"]
+  "include": ["src", "migrations", "seeds", "knexfile.ts"]
 }
