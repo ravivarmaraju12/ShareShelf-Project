@@ -32,6 +32,21 @@ export const routes: Routes = [
           import('./features/location/my-location.component').then((m) => m.MyLocationComponent),
       },
       {
+        path: 'items',
+        loadComponent: () =>
+          import('./features/items/my-items/my-items.component').then((m) => m.MyItemsComponent),
+      },
+      {
+        path: 'items/new',
+        loadComponent: () =>
+          import('./features/items/item-form/item-form.component').then((m) => m.ItemFormComponent),
+      },
+      {
+        path: 'items/:id/edit',
+        loadComponent: () =>
+          import('./features/items/item-form/item-form.component').then((m) => m.ItemFormComponent),
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./features/home/home.component').then((m) => m.HomeComponent),

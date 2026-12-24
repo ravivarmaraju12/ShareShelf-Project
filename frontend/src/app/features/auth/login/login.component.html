@@ -1,7 +1,16 @@
 <div class="page">
+  <aside class="welcome">
+    <p class="brand"><span aria-hidden="true">S</span> ShareShelf</p>
+    <p class="welcome-title">Good tools.<br />Better shared.</p>
+    <p>A community shelf for the tools and equipment you already own.</p>
+  </aside>
   <mat-card class="card">
     <mat-card-header>
-      <mat-card-title>Log in to ShareShelf</mat-card-title>
+      <div>
+        <p class="ss-eyebrow">Your ShareShelf account</p>
+        <h1 class="ss-heading">Log in</h1>
+        <p class="ss-lead">Manage your listings and account details.</p>
+      </div>
     </mat-card-header>
     <mat-card-content>
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -13,12 +22,17 @@
 
         <mat-form-field appearance="outline">
           <mat-label>Password</mat-label>
-          <input matInput type="password" formControlName="password" autocomplete="current-password" />
+          <input
+            matInput
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+          />
           <mat-error>Password is required</mat-error>
         </mat-form-field>
 
         @if (error()) {
-          <p class="error" role="alert">{{ error() }}</p>
+          <p class="ss-error" role="alert">{{ error() }}</p>
         }
 
         <button mat-flat-button type="submit" [disabled]="loading()">

@@ -12,6 +12,7 @@ const config: Knex.Config = {
     database: process.env.DB_NAME,
   }),
   migrations: { directory: './migrations', extension: 'ts' },
+  seeds: { directory: './seeds', extension: 'ts' },
 };
 
 export default config;

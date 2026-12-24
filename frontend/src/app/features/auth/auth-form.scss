@@ -1,28 +1,49 @@
 .page {
-  min-height: 100vh;
+  min-height: 100svh;
   display: grid;
-  place-items: center;
-  padding: 16px;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: stretch;
+}
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 6rem);
+  color: #f8fbf7;
+  background: #234737;
+
+  p { max-width: 34ch; margin: 0; }
+  .welcome-title { font-size: clamp(2.8rem, 6vw, 5.6rem); font-weight: 720; line-height: 0.99; letter-spacing: -0.055em; margin-block: 2.25rem 1rem; }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 750;
+
+  span { display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 0.65rem; background: #dcebdc; color: var(--ss-accent); }
 }
 
 .card {
-  width: 100%;
-  max-width: 420px;
-  padding: 8px;
+  justify-self: center;
+  align-self: center;
+  width: min(calc(100% - var(--ss-gutter) * 2), 31rem);
+  margin-block: 1.5rem;
+  padding: clamp(0.8rem, 2vw, 1.6rem);
+  border: 1px solid var(--ss-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-paper);
+  box-shadow: none;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 16px;
-}
+form { display: grid; gap: 0.6rem; padding-top: 1.25rem; }
+mat-card-actions { padding: 0.9rem 1rem 0.65rem; color: var(--ss-muted); }
+mat-card-actions a { color: var(--ss-accent); font-weight: 700; text-underline-offset: 0.2em; }
 
-.error {
-  color: #b3261e;
-  margin: 0;
-}
-
-mat-card-actions {
-  padding: 8px 16px 16px;
+@media (max-width: 48rem) {
+  .page { grid-template-columns: 1fr; align-content: start; }
+  .welcome { padding: 1.25rem var(--ss-gutter); }
+  .welcome-title, .welcome p:not(.brand) { display: none; }
 }

@@ -12,6 +12,7 @@ const schema = z.object({
     JWT_SECRET: z.string().min(32),
     JWT_EXPIRES_IN: z.string().default('1d'),
     KYC_STORAGE_DIR: z.string().default('storage/kyc'),
+    ITEM_IMAGE_DIR: z.string().default('storage/items'),
     MAX_UPLOAD_MB: z.coerce.number().positive().default(5),
 });
 

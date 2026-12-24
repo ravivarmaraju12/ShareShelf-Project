@@ -1,17 +1,17 @@
 <div class="page">
-  <mat-card class="card">
-    <mat-card-header>
-      <mat-card-title>My location</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <p class="note">
-        Used to find items near you. It is kept only in this browser tab and is cleared when you
-        reload the page or log out. It is sent to the server only when you search for items.
-      </p>
+  <header>
+    <p class="ss-eyebrow">Preferences</p>
+    <h1 class="ss-heading">My location</h1>
+    <p class="ss-lead">Set a search location for this session.</p>
+  </header>
+  <div class="layout">
+    <section class="ss-panel" aria-labelledby="location-heading">
+      <h2 id="location-heading">Search location</h2>
 
       @if (current(); as c) {
-        <p class="current">
-          Current location: <strong>{{ c.lat | number: '1.6-6' }}, {{ c.lng | number: '1.6-6' }}</strong>
+        <p class="ss-state">
+          Current location:
+          <strong>{{ c.lat | number: '1.6-6' }}, {{ c.lng | number: '1.6-6' }}</strong>
         </p>
       } @else {
         <p class="current">No location set yet.</p>
@@ -20,13 +20,21 @@
       <app-location-input [group]="group" />
 
       @if (saved()) {
-        <p class="success" role="status">Location saved.</p>
+        <p class="ss-success" role="status">Location saved.</p>
       }
 
       <div class="buttons">
         <button mat-flat-button type="button" (click)="save()">Save location</button>
         <button mat-button type="button" (click)="clear()" [disabled]="!current()">Clear</button>
       </div>
-    </mat-card-content>
-  </mat-card>
+    </section>
+    <aside class="ss-panel privacy">
+      <p class="ss-eyebrow">Location privacy</p>
+      <h2>Only in this tab</h2>
+      <p>
+        Your search location is cleared when you reload or log out. It is separate from the pickup
+        location on your listings.
+      </p>
+    </aside>
+  </div>
 </div>

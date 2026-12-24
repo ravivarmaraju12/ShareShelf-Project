@@ -16,3 +16,21 @@ export const IDENTITY_TYPES = [
 ] as const;
 
 export type IdentityType = (typeof IDENTITY_TYPES)[number];
+
+export const ITEM_CONDITIONS = ['NEW', 'LIKE_NEW', 'GOOD', 'FAIR', 'WORN'] as const;
+export type ItemCondition = (typeof ITEM_CONDITIONS)[number];
+
+export const AVAILABILITY_STATUS = {
+  AVAILABLE: 'AVAILABLE',
+  UNAVAILABLE: 'UNAVAILABLE',
+  BORROWED: 'BORROWED',
+} as const;
+
+export type AvailabilityStatus = (typeof AVAILABILITY_STATUS)[keyof typeof AVAILABILITY_STATUS];
+
+// The owner can only choose between these two. BORROWED is set by the system.
+export const OWNER_SETTABLE_AVAILABILITY = ['AVAILABLE', 'UNAVAILABLE'] as const;
+
+export const MAX_IMAGES_PER_ITEM = 5;
+
+export const ITEM_IMAGE_URL_PREFIX = '/files/items';

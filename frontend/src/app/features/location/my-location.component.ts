@@ -1,14 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MyLocationService } from '../../core/location/my-location.service';
 import { createLocationGroup } from '../../shared/components/location-input/location-form';
 import { LocationInputComponent } from '../../shared/components/location-input/location-input.component';
 
 @Component({
   selector: 'app-my-location',
-  imports: [DecimalPipe, MatCardModule, MatButtonModule, LocationInputComponent],
+  imports: [DecimalPipe, MatButtonModule, LocationInputComponent],
   templateUrl: './my-location.component.html',
   styleUrls: ['./my-location.component.scss'],
 })
