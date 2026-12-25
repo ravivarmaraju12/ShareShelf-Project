@@ -2,13 +2,16 @@ import { db } from '../../config/db';
 import { EARTH_RADIUS_KM, MODERATE_MAX_KM, NEARBY_MAX_KM } from '../../common/distance';
 import { ItemCondition } from '../../common/constants';
 
-export interface DiscoveryQuery {
+interface DistanceQuery {
   userId: number;
   lat: number;
   lng: number;
   categoryId?: number;
   text?: string;
   band: 'ALL' | 'NEARBY' | 'MODERATE';
+}
+
+export interface DiscoveryQuery extends DistanceQuery {
   limit: number;
   offset: number;
 }
@@ -38,7 +41,7 @@ export interface DiscoveryDetailRow {
 const escapeLike = (value: string): string => value.replace(/[\\%_]/g, (ch) => '\\' + ch);
 
 // LEAST(1, ...) protects ASIN from floating point results slightly above 1.
-function eligibleWithDistance(q: DiscoveryQuery) {
+function eligibleWithDistance(q: DistanceQuery) {
   const distance = db.raw(
     'ROUND(? * 2 * ASIN(SQRT(LEAST(1, ' +
       'POW(SIN(RADIANS(i.pickup_latitude - ?) / 2), 2) + ' +
@@ -71,7 +74,7 @@ function eligibleWithDistance(q: DiscoveryQuery) {
   return query;
 }
 
-function withinBands(q: DiscoveryQuery) {
+function withinBands(q: DistanceQuery) {
   const outer = db
     .from(eligibleWithDistance(q).as('d'))
     .where('d.distance_km', '<=', MODERATE_MAX_KM);
@@ -81,6 +84,16 @@ function withinBands(q: DiscoveryQuery) {
 }
 
 export const discoveryRepository = {
+  async categories(userId: number, lat: number, lng: number) {
+    const rows = await withinBands({ userId, lat, lng, band: 'ALL' })
+      .select('d.category_id as id', 'd.category_name as name')
+      .count({ item_count: '*' })
+      .groupBy('d.category_id', 'd.category_name')
+      .orderBy('item_count', 'desc')
+      .orderBy('name', 'asc');
+    return rows.map(({ id, name, item_count }) => ({ id, name, item_count: Number(item_count) }));
+  },
+
   async search(q: DiscoveryQuery): Promise<{ rows: DiscoveryRow[]; total: number }> {
     const rows = await withinBands(q)
       .select<(Omit<DiscoveryRow, 'distance_km'> & { distance_km: number | string })[]>('d.*')

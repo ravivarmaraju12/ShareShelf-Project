@@ -27,13 +27,16 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/kyc/kyc.component').then((m) => m.KycComponent),
       },
+      { path: 'location', pathMatch: 'full', redirectTo: 'profile' },
       {
-        path: 'location',
+        path: 'profile',
         loadComponent: () =>
-          import('./features/location/my-location.component').then((m) => m.MyLocationComponent),
+          import('./features/profile/profile.component').then((m) => m.ProfileComponent),
       },
+      { path: 'discover', pathMatch: 'full', redirectTo: '' },
       {
-        path: 'discover',
+        path: '',
+        pathMatch: 'full',
         canActivate: [kycGuard],
         loadComponent: () =>
           import('./features/discovery/discover/discover.component').then((m) => m.DiscoverComponent),
@@ -45,6 +48,18 @@ export const routes: Routes = [
           import('./features/discovery/discover-detail/discover-detail.component').then(
             (m) => m.DiscoverDetailComponent,
           ),
+      },
+      {
+        path: 'requests',
+        canActivate: [kycGuard],
+        loadComponent: () =>
+          import('./features/borrowing/requests/requests.component').then((m) => m.RequestsComponent),
+      },
+      {
+        path: 'borrowings',
+        canActivate: [kycGuard],
+        loadComponent: () =>
+          import('./features/borrowing/borrowings/borrowings.component').then((m) => m.BorrowingsComponent),
       },
       {
         path: 'items',
@@ -60,11 +75,6 @@ export const routes: Routes = [
         path: 'items/:id/edit',
         loadComponent: () =>
           import('./features/items/item-form/item-form.component').then((m) => m.ItemFormComponent),
-      },
-      {
-        path: '',
-        loadComponent: () =>
-          import('./features/home/home.component').then((m) => m.HomeComponent),
       },
     ],
   },

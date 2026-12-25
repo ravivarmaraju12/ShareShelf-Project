@@ -3,9 +3,13 @@ import { parseId } from '../../common/params';
 import { discoveryService } from './discovery.service';
 
 export const searchItems = asyncHandler(async (req, res) => {
-  // The request holds the member's position, so nothing may be cached.
   res.setHeader('Cache-Control', 'no-store');
   res.json(await discoveryService.search(req.user!.id, req.body));
+});
+
+export const listCategories = asyncHandler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ categories: await discoveryService.categories(req.user!.id) });
 });
 
 export const getItemDetail = asyncHandler(async (req, res) => {

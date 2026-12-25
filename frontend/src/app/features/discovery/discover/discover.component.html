@@ -1,47 +1,53 @@
-<header>
-  <p class="ss-eyebrow">Community tool shelf</p>
-  <h1 class="ss-heading">Discover items</h1>
-  <p class="ss-lead">Find available tools and equipment within 10 km of your search location.</p>
-</header>
-
-<form class="ss-panel" [formGroup]="filters" (ngSubmit)="search()" novalidate>
-  <section aria-labelledby="search-location">
-    <h2 id="search-location">Search location</h2>
-    <app-location-input [group]="location" />
+@if (locationError(); as message) {
+  <p class="ss-error" role="alert">{{ message }}</p>
+  <button mat-stroked-button type="button" (click)="loadLocation()">Retry</button>
+} @else if (!locationLoaded()) {
+  <p class="ss-state" role="status">Loading your location…</p>
+} @else if (!location()) {
+  <section class="ss-panel onboarding" aria-labelledby="onboarding-title">
+    <h1 id="onboarding-title" class="ss-heading">Set your location</h1>
+    <p>Set your location to discover items near you.</p>
+    <app-location-editor />
   </section>
+} @else {
+  <header>
+    <p class="ss-eyebrow">Community tool shelf</p>
+    <h1 class="ss-heading">Discover items</h1>
+  </header>
+  <div class="location-strip">
+    <span>Showing items near your saved location</span>
+    <button mat-stroked-button type="button" (click)="changeLocation()">Change location</button>
+  </div>
 
-  <section aria-labelledby="search-filters">
-    <h2 id="search-filters">Filters</h2>
-    <div class="filters">
-      <mat-form-field appearance="outline">
-        <mat-label>Search items</mat-label>
-        <input matInput formControlName="q" placeholder="e.g. Cordless drill" />
-        <mat-error>Use up to 100 characters</mat-error>
-      </mat-form-field>
-      <mat-form-field appearance="outline">
-        <mat-label>Category</mat-label>
-        <mat-select formControlName="categoryId">
-          <mat-option value="ALL">All categories</mat-option>
-          @for (category of categories(); track category.id) {
-            <mat-option [value]="category.id">{{ category.name }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
+  @if (categories().length) {
+    <div class="categories" role="group" aria-label="Category filter">
+      <button mat-stroked-button type="button" [class.selected]="categoryId() === null"
+        [attr.aria-pressed]="categoryId() === null" (click)="selectCategory(null)">All</button>
+      @for (category of categories(); track category.id) {
+        <button mat-stroked-button type="button" [class.selected]="categoryId() === category.id"
+          [attr.aria-pressed]="categoryId() === category.id" (click)="selectCategory(category.id)">
+          {{ category.name }} ({{ category.item_count }})
+        </button>
+      }
     </div>
+  }
 
-    @if (categoryError(); as message) {
-      <p class="ss-error" role="alert">{{ message }}</p>
-    }
+  @if (categoryError(); as message) {
+    <p class="ss-error" role="alert">{{ message }}</p>
+  }
 
+  <div class="filters" [formGroup]="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>Search items</mat-label>
+      <input matInput formControlName="q" maxlength="100" placeholder="e.g. Cordless drill" />
+      <mat-error>Use up to 100 characters</mat-error>
+    </mat-form-field>
     <mat-button-toggle-group formControlName="band" aria-label="Distance filter">
       <mat-button-toggle value="ALL">All</mat-button-toggle>
-      <mat-button-toggle value="NEARBY">Nearby (up to 5 km)</mat-button-toggle>
-      <mat-button-toggle value="MODERATE">Moderate (5 to 10 km)</mat-button-toggle>
+      <mat-button-toggle value="NEARBY">Nearby</mat-button-toggle>
+      <mat-button-toggle value="MODERATE">Moderately nearby</mat-button-toggle>
     </mat-button-toggle-group>
-  </section>
-
-  <button mat-flat-button type="submit" [disabled]="loading()">Search</button>
-</form>
+  </div>
 
 <div class="results">
   @if (loading()) {
@@ -88,3 +94,4 @@
     }
   }
 </div>
+}

@@ -40,6 +40,10 @@ export class AuthService {
     );
   }
 
+  updateUserName(name: string): void {
+    this._user.update((user) => user ? { ...user, name } : user);
+  }
+
   logout(): void {
     this.storage.clear();
     this._token.set(null);

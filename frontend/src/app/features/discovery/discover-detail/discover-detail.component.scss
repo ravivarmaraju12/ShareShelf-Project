@@ -34,6 +34,16 @@ h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
 .details p { margin: 0; color: var(--ss-muted); }
 .details .description { margin-bottom: 1.4rem; white-space: pre-line; }
 
+.request { margin-top: 1rem; max-width: 44rem; }
+.request form { display: grid; gap: 0.85rem; }
+.request form > button { justify-self: start; }
+.date-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+.request-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+
 @media (max-width: 48rem) {
   .layout { grid-template-columns: minmax(0, 1fr); }
 }

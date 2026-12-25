@@ -1,18 +1,24 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Subscription, catchError, finalize, map, of, switchMap } from 'rxjs';
+import { BorrowingRequestsService } from '../../../core/borrowing/borrowing-requests.service';
 import { DiscoveryService } from '../../../core/discovery/discovery.service';
 import { ItemsService } from '../../../core/items/items.service';
+import { MAX_REQUEST_MESSAGE } from '../../../core/models/borrowing.model';
 import { DiscoveryItemDetail } from '../../../core/models/discovery.model';
 import { conditionLabel } from '../../../core/models/item.model';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { localToday } from '../../../core/utils/local-date';
 
 @Component({
   selector: 'app-discover-detail',
-  imports: [RouterLink, MatButtonModule],
+  imports: [RouterLink, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   templateUrl: './discover-detail.component.html',
   styleUrls: ['./discover-detail.component.scss'],
 })
@@ -20,6 +26,20 @@ export class DiscoverDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly discovery = inject(DiscoveryService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly requestsApi = inject(BorrowingRequestsService);
+  private readonly fb = inject(FormBuilder);
+  private requestSubscription?: Subscription;
+
+  readonly today = localToday;
+  readonly maxMessage = MAX_REQUEST_MESSAGE;
+  readonly requestForm = this.fb.nonNullable.group({
+    start: ['', Validators.required],
+    end: ['', Validators.required],
+    message: ['', Validators.maxLength(MAX_REQUEST_MESSAGE)],
+  });
+  readonly sending = signal(false);
+  readonly requestSent = signal(false);
+  readonly requestError = signal<string | null>(null);
 
   readonly itemsApi = inject(ItemsService);
   readonly conditionLabel = conditionLabel;
@@ -32,6 +52,10 @@ export class DiscoverDetailComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.pipe(
       switchMap((params) => {
+        this.requestSubscription?.unsubscribe();
+        this.requestForm.reset();
+        this.requestSent.set(false);
+        this.requestError.set(null);
         this.loading.set(true);
         this.error.set(null);
         this.item.set(null);
@@ -56,6 +80,39 @@ export class DiscoverDetailComponent implements OnInit {
       this.item.set(item);
       this.error.set(error);
       this.loading.set(false);
+    });
+  }
+
+  requestBorrowing(): void {
+    const detail = this.item();
+    if (!detail || this.sending() || this.requestSent()) return;
+
+    this.requestError.set(null);
+    this.requestForm.markAllAsTouched();
+    const { start, end, message } = this.requestForm.getRawValue();
+    if (this.requestForm.invalid) return;
+    if (start < localToday()) {
+      this.requestError.set('The start date must not be in the past.');
+      return;
+    }
+    if (end < start) {
+      this.requestError.set('The end date must not be before the start date.');
+      return;
+    }
+
+    this.sending.set(true);
+    const text = message.trim();
+    this.requestSubscription = this.requestsApi.create({
+      item_id: detail.id,
+      requested_start_date: start,
+      requested_end_date: end,
+      ...(text ? { message: text } : {}),
+    }).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.sending.set(false)),
+    ).subscribe({
+      next: () => this.requestSent.set(true),
+      error: (err) => this.requestError.set(apiErrorMessage(err)),
     });
   }
 }

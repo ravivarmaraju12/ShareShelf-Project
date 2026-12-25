@@ -5,26 +5,21 @@
       ShareShelf
     </a>
 
-    <nav aria-label="Main navigation">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-        >Home</a
-      >
-      <a routerLink="/discover" routerLinkActive="active" ariaCurrentWhenActive="page">Discover</a>
-      <a routerLink="/items" routerLinkActive="active" ariaCurrentWhenActive="page">My items</a>
-      <a routerLink="/location" routerLinkActive="active" ariaCurrentWhenActive="page">Location</a>
-      <a routerLink="/kyc" routerLinkActive="active" ariaCurrentWhenActive="page">Identity</a>
-    </nav>
-
-    <div class="account">
+    <button class="account" mat-stroked-button type="button" [matMenuTriggerFor]="accountMenu">
+      Account
       @if (auth.user(); as user) {
-        <span class="name" [title]="user.name">{{ user.name }}</span>
+        <span class="name" [title]="user.name"> · {{ user.name }}</span>
       }
-      <button mat-stroked-button type="button" (click)="logout()">Log out</button>
-    </div>
+    </button>
+    <mat-menu #accountMenu="matMenu" aria-label="Account">
+      <a mat-menu-item routerLink="/profile">Profile</a>
+      <a mat-menu-item routerLink="/items">My items</a>
+      <a mat-menu-item routerLink="/requests">Requests</a>
+      <a mat-menu-item routerLink="/borrowings">Borrowings</a>
+      <a mat-menu-item routerLink="/kyc">Identity</a>
+      <mat-divider />
+      <button mat-menu-item type="button" (click)="logout()">Logout</button>
+    </mat-menu>
   </div>
 </header>
 

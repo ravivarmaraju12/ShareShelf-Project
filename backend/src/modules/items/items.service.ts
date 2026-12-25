@@ -10,6 +10,7 @@ import { BadRequest, Conflict, NotFound } from '../../common/errors';
 import { detectImageType } from '../../common/image-type';
 import { normalizeToJpeg } from '../../common/image-processing';
 import { itemImageUrl } from '../../common/image-url';
+import { borrowingRequestsRepository } from '../borrowing-requests/borrowing-requests.repository';
 import { categoriesRepository } from '../categories/categories.repository';
 import { ImageRecord, itemImagesRepository } from './item-images.repository';
 import { ItemRecord, itemsRepository } from './items.repository';
@@ -119,6 +120,7 @@ export const itemsService = {
       }
       throw Conflict('Item could not be removed, please try again');
     }
+    await borrowingRequestsRepository.rejectPendingForItem(id, 'The item was removed by its owner');
     // Image files are kept on purpose: borrowing history still refers to the item.
   },
 

@@ -42,5 +42,43 @@
         <p>{{ detail.approximate_location }}</p>
       </section>
     </div>
+
+    <section class="ss-panel request" aria-labelledby="request-heading">
+      <h2 id="request-heading">Request to borrow</h2>
+      @if (requestSent()) {
+        <p class="ss-success" role="status">Your request was sent. The owner will review it.</p>
+        <div class="request-links">
+          <a mat-flat-button routerLink="/requests">View my requests</a>
+          <a mat-button routerLink="/discover">Back to results</a>
+        </div>
+      } @else {
+        <form [formGroup]="requestForm" (ngSubmit)="requestBorrowing()" novalidate>
+          <div class="date-fields">
+            <mat-form-field appearance="outline" [floatLabel]="'always'">
+              <mat-label>Start date</mat-label>
+              <input matInput type="date" formControlName="start" [attr.min]="today()" />
+              <mat-error>Choose a start date.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" [floatLabel]="'always'">
+              <mat-label>End date</mat-label>
+              <input matInput type="date" formControlName="end" [attr.min]="requestForm.controls.start.value || today()" />
+              <mat-error>Choose an end date.</mat-error>
+            </mat-form-field>
+          </div>
+          <mat-form-field appearance="outline">
+            <mat-label>Message (optional)</mat-label>
+            <textarea matInput formControlName="message" [maxlength]="maxMessage" rows="3"></textarea>
+            <mat-hint>{{ requestForm.controls.message.value.length }} / {{ maxMessage }} characters</mat-hint>
+            <mat-error>Use up to {{ maxMessage }} characters.</mat-error>
+          </mat-form-field>
+          @if (requestError(); as message) {
+            <p class="ss-error" role="alert">{{ message }}</p>
+          }
+          <button mat-flat-button type="submit" [disabled]="sending()">
+            {{ sending() ? 'Sending…' : 'Send request' }}
+          </button>
+        </form>
+      }
+    </section>
   </article>
 }
