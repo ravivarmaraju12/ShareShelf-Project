@@ -1,6 +1,6 @@
 export const NEARBY_MAX_KM = 5;
 export const MODERATE_MAX_KM = 10;
-const EARTH_RADIUS_KM = 6371;
+export const EARTH_RADIUS_KM = 6371;
 
 export type DistanceBand = 'NEARBY' | 'MODERATE';
 

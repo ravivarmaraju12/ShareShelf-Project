@@ -1,0 +1,46 @@
+<a class="back" mat-button routerLink="/discover"><span aria-hidden="true">←</span> Back to results</a>
+
+@if (loading()) {
+  <p class="ss-state" role="status">Loading item…</p>
+} @else if (error(); as message) {
+  <p class="ss-error" role="alert">{{ message }}</p>
+} @else if (item(); as detail) {
+  <article>
+    <header>
+      <p class="ss-eyebrow">{{ detail.category_name }} &middot; {{ conditionLabel(detail.item_condition) }}</p>
+      <h1 class="ss-heading">{{ detail.name }}</h1>
+      <p class="ss-lead">Listed by {{ detail.owner_name }}</p>
+    </header>
+
+    <div class="layout">
+      <section class="ss-panel gallery" aria-label="Item photos">
+        @if (photo(); as image) {
+          <img class="main-photo" [src]="itemsApi.imageUrl(image.url)" [alt]="'Photo of ' + detail.name" />
+          @if (detail.images.length > 1) {
+            <div class="thumbnails">
+              @for (thumbnail of detail.images; track thumbnail.id; let index = $index) {
+                <button
+                  type="button"
+                  [attr.aria-label]="'Show photo ' + (index + 1)"
+                  [attr.aria-pressed]="photoIndex() === index"
+                  (click)="photoIndex.set(index)"
+                >
+                  <img [src]="itemsApi.imageUrl(thumbnail.url)" alt="" />
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <div class="main-photo placeholder">No photo</div>
+        }
+      </section>
+
+      <section class="ss-panel details">
+        <h2>About this item</h2>
+        <p class="description">{{ detail.description }}</p>
+        <h2>Pickup area</h2>
+        <p>{{ detail.approximate_location }}</p>
+      </section>
+    </div>
+  </article>
+}

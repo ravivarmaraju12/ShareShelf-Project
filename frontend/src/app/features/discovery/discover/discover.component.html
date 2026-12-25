@@ -1,0 +1,90 @@
+<header>
+  <p class="ss-eyebrow">Community tool shelf</p>
+  <h1 class="ss-heading">Discover items</h1>
+  <p class="ss-lead">Find available tools and equipment within 10 km of your search location.</p>
+</header>
+
+<form class="ss-panel" [formGroup]="filters" (ngSubmit)="search()" novalidate>
+  <section aria-labelledby="search-location">
+    <h2 id="search-location">Search location</h2>
+    <app-location-input [group]="location" />
+  </section>
+
+  <section aria-labelledby="search-filters">
+    <h2 id="search-filters">Filters</h2>
+    <div class="filters">
+      <mat-form-field appearance="outline">
+        <mat-label>Search items</mat-label>
+        <input matInput formControlName="q" placeholder="e.g. Cordless drill" />
+        <mat-error>Use up to 100 characters</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          <mat-option value="ALL">All categories</mat-option>
+          @for (category of categories(); track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    @if (categoryError(); as message) {
+      <p class="ss-error" role="alert">{{ message }}</p>
+    }
+
+    <mat-button-toggle-group formControlName="band" aria-label="Distance filter">
+      <mat-button-toggle value="ALL">All</mat-button-toggle>
+      <mat-button-toggle value="NEARBY">Nearby (up to 5 km)</mat-button-toggle>
+      <mat-button-toggle value="MODERATE">Moderate (5 to 10 km)</mat-button-toggle>
+    </mat-button-toggle-group>
+  </section>
+
+  <button mat-flat-button type="submit" [disabled]="loading()">Search</button>
+</form>
+
+<div class="results">
+  @if (loading()) {
+    <p class="ss-state" role="status">Searching for items…</p>
+  }
+  @if (error(); as message) {
+    <p class="ss-error" role="alert">{{ message }}</p>
+  }
+  @if (result(); as page) {
+    <p class="count" role="status">Showing {{ page.items.length }} of {{ page.total }} items</p>
+    @if (page.items.length === 0) {
+      <p class="ss-panel">No items found within 10 km. Try another location, category or search text.</p>
+    }
+    @for (group of groups(); track group.label) {
+      @if (group.items.length) {
+        <section>
+          <h2>{{ group.label }}</h2>
+          <div class="grid">
+            @for (item of group.items; track item.id) {
+              <a class="item-link" [routerLink]="['/discover', item.id]">
+                <mat-card class="item">
+                  <div class="media">
+                    @if (item.thumbnail_url; as path) {
+                      <img class="thumb" [src]="itemsApi.imageUrl(path)" alt="" loading="lazy" />
+                    } @else {
+                      <div class="thumb placeholder">No photo</div>
+                    }
+                    <span class="distance">Within {{ item.distance_km }} km</span>
+                  </div>
+                  <mat-card-content>
+                    <p>{{ item.category_name }} &middot; {{ conditionLabel(item.item_condition) }}</p>
+                    <h3>{{ item.name }}</h3>
+                    <p>Pickup area: {{ item.approximate_location }}</p>
+                  </mat-card-content>
+                </mat-card>
+              </a>
+            }
+          </div>
+        </section>
+      }
+    }
+    @if (page.has_more) {
+      <button mat-stroked-button type="button" (click)="loadMore()" [disabled]="loading()">Load more</button>
+    }
+  }
+</div>
