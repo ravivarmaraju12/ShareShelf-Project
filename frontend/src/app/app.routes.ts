@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { kycGuard } from './core/guards/kyc.guard';
 
 export const routes: Routes = [
   {
@@ -30,6 +31,20 @@ export const routes: Routes = [
         path: 'location',
         loadComponent: () =>
           import('./features/location/my-location.component').then((m) => m.MyLocationComponent),
+      },
+      {
+        path: 'discover',
+        canActivate: [kycGuard],
+        loadComponent: () =>
+          import('./features/discovery/discover/discover.component').then((m) => m.DiscoverComponent),
+      },
+      {
+        path: 'discover/:id',
+        canActivate: [kycGuard],
+        loadComponent: () =>
+          import('./features/discovery/discover-detail/discover-detail.component').then(
+            (m) => m.DiscoverDetailComponent,
+          ),
       },
       {
         path: 'items',

@@ -4,20 +4,18 @@ import { randomUUID } from 'node:crypto';
 import { env } from '../../config/env';
 import {
   AVAILABILITY_STATUS,
-  ITEM_IMAGE_URL_PREFIX,
   MAX_IMAGES_PER_ITEM,
 } from '../../common/constants';
 import { BadRequest, Conflict, NotFound } from '../../common/errors';
 import { detectImageType } from '../../common/image-type';
 import { normalizeToJpeg } from '../../common/image-processing';
+import { itemImageUrl } from '../../common/image-url';
 import { categoriesRepository } from '../categories/categories.repository';
 import { ImageRecord, itemImagesRepository } from './item-images.repository';
 import { ItemRecord, itemsRepository } from './items.repository';
 import { ItemInput, OwnerAvailability } from './items.schema';
 
 const imageDir = path.resolve(env.ITEM_IMAGE_DIR);
-
-const imageUrl = (fileName: string) => `${ITEM_IMAGE_URL_PREFIX}/${path.basename(fileName)}`;
 
 async function removeImageFile(fileName: string): Promise<void> {
   try {
@@ -44,7 +42,7 @@ function toDto(item: ItemRecord, images: ImageRecord[]) {
     availability_status: item.availability_status,
     created_at: item.created_at,
     updated_at: item.updated_at,
-    images: images.map((i) => ({ id: i.id, url: imageUrl(i.file_name) })),
+    images: images.map((i) => ({ id: i.id, url: itemImageUrl(i.file_name) })),
   };
 }
 
@@ -140,7 +138,7 @@ export const itemsService = {
       if (result.outcome === 'limit') {
         throw Conflict(`An item can have at most ${MAX_IMAGES_PER_ITEM} images`);
       }
-      return { id: result.id, url: imageUrl(fileName) };
+      return { id: result.id, url: itemImageUrl(fileName) };
     } catch (err) {
       await removeImageFile(fileName);
       throw err;

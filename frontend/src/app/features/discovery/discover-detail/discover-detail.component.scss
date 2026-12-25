@@ -1,0 +1,39 @@
+.back { margin: 0 0 0.9rem -0.65rem; }
+header { margin-bottom: 1.5rem; overflow-wrap: anywhere; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.gallery { padding: 0.75rem; }
+.main-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--ss-tint);
+}
+.placeholder { display: grid; place-items: center; color: var(--ss-muted); }
+.thumbnails { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+.thumbnails button {
+  display: block;
+  width: 3.6rem;
+  aspect-ratio: 1;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+.thumbnails button[aria-pressed='true'] { border-color: var(--ss-accent); }
+.thumbnails img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+.details { overflow-wrap: anywhere; }
+h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.details p { margin: 0; color: var(--ss-muted); }
+.details .description { margin-bottom: 1.4rem; white-space: pre-line; }
+
+@media (max-width: 48rem) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
