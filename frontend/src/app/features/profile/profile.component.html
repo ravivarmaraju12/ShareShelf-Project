@@ -1,0 +1,63 @@
+<header>
+  <p class="ss-eyebrow">Account</p>
+  <h1 class="ss-heading">Profile</h1>
+</header>
+
+@if (loading()) {
+  <p class="ss-state" role="status">Loading your profile…</p>
+} @else if (loadError(); as message) {
+  <p class="ss-error" role="alert">{{ message }}</p>
+  <button mat-stroked-button type="button" (click)="load()">Retry</button>
+} @else if (details(); as profile) {
+  <div class="layout">
+    <section class="ss-panel" aria-labelledby="details-heading">
+      <h2 id="details-heading">Your details</h2>
+      <p class="ss-state">Member since {{ profile.created_at | date: 'longDate' }}</p>
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" autocomplete="name" />
+          <mat-error>Enter a name between 2 and 100 characters</mat-error>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input matInput type="email" formControlName="email" />
+          <mat-hint>Your email is your login and cannot be changed here</mat-hint>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Phone (optional)</mat-label>
+          <input matInput type="tel" formControlName="phone" autocomplete="tel" />
+          <mat-error>Enter a valid phone number using 7 to 20 characters</mat-error>
+        </mat-form-field>
+        @if (saveError(); as message) {
+          <p class="ss-error" role="alert">{{ message }}</p>
+        }
+        @if (profileSaved()) {
+          <p class="ss-success" role="status">Profile updated</p>
+        }
+        <button mat-flat-button type="submit" [disabled]="form.invalid || saving()">
+          {{ saving() ? 'Saving…' : 'Save profile' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="ss-panel" aria-labelledby="location-heading">
+      <h2 id="location-heading">Your location</h2>
+      @if (location(); as saved) {
+        <p class="ss-state">
+          Saved location: <strong>{{ saved.lat | number: '1.6-6' }}, {{ saved.lng | number: '1.6-6' }}</strong>
+          @if (updatedAt(); as updated) {
+            <br />Last updated {{ updated | date: 'medium' }}
+          }
+        </p>
+      } @else {
+        <p class="ss-state">No location set yet.</p>
+      }
+      <app-location-editor (saved)="locationSaved.set(true)" />
+      @if (locationSaved()) {
+        <p class="ss-success" role="status">Location updated</p>
+      }
+      <p class="privacy">Your location is used only to find nearby items. It is never shared with other members.</p>
+    </section>
+  </div>
+}

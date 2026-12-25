@@ -4,13 +4,17 @@ export type DiscoveryBand = 'NEARBY' | 'MODERATE';
 export type DiscoveryBandFilter = 'ALL' | DiscoveryBand;
 
 export interface DiscoverySearch {
-  lat: number;
-  lng: number;
   category_id?: number;
   q?: string;
   band: DiscoveryBandFilter;
   page: number;
   page_size: number;
+}
+
+export interface DiscoveryCategory {
+  id: number;
+  name: string;
+  item_count: number;
 }
 
 export interface DiscoveryItem {

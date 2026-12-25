@@ -1,16 +1,28 @@
 import { bandFor, distanceForDisplay } from '../../common/distance';
 import { itemImageUrl } from '../../common/image-url';
-import { NotFound } from '../../common/errors';
+import { AppError, NotFound } from '../../common/errors';
 import { itemImagesRepository } from '../items/item-images.repository';
+import { usersRepository } from '../users/users.repository';
 import { discoveryRepository } from './discovery.repository';
 import { SearchInput } from './discovery.schema';
 
+async function requireLocation(userId: number) {
+  const location = await usersRepository.findLocation(userId);
+  if (!location) throw new AppError(400, 'Set your location first', 'LOCATION_REQUIRED');
+  return location;
+}
+
 export const discoveryService = {
+  async categories(userId: number) {
+    const { lat, lng } = await requireLocation(userId);
+    return discoveryRepository.categories(userId, lat, lng);
+  },
+
   async search(userId: number, input: SearchInput) {
+    const location = await requireLocation(userId);
     const { rows, total } = await discoveryRepository.search({
       userId,
-      lat: input.lat,
-      lng: input.lng,
+      ...location,
       categoryId: input.category_id,
       text: input.q,
       band: input.band,

@@ -34,3 +34,18 @@ export const OWNER_SETTABLE_AVAILABILITY = ['AVAILABLE', 'UNAVAILABLE'] as const
 export const MAX_IMAGES_PER_ITEM = 5;
 
 export const ITEM_IMAGE_URL_PREFIX = '/files/items';
+
+export const REQUEST_STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'] as const;
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export const REQUEST_STATUS = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export const BORROWING_STATUSES = ['ACTIVE', 'RETURN_PENDING', 'COMPLETED'] as const;
+export type BorrowingStatus = (typeof BORROWING_STATUSES)[number];
+
+export const MAX_REQUEST_MESSAGE = 500;
+export const MAX_RESPONSE_NOTE = 255;

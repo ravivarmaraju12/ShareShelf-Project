@@ -1,8 +1,25 @@
 header { margin-bottom: 1.5rem; }
-form, .results { display: grid; gap: 1.25rem; }
-form > button, .results > button { justify-self: start; }
+.results { display: grid; gap: 1.25rem; }
+.results > button { justify-self: start; }
+.onboarding { max-width: 36rem; }
+.location-strip, .categories, .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.location-strip {
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border-radius: var(--ss-radius);
+  background: var(--ss-tint);
+}
+.categories .selected { background: var(--ss-accent); border-color: var(--ss-accent); color: white; }
+.filters { align-items: flex-start; }
+.filters mat-form-field { flex: 1 1 16rem; }
 h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
-.filters, .grid {
+.grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.8rem;

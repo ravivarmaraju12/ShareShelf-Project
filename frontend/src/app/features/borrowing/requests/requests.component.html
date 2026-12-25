@@ -1,0 +1,82 @@
+<header>
+  <p class="ss-eyebrow">Community tool shelf</p>
+  <h1 class="ss-heading">Requests</h1>
+  <p class="ss-lead">Track requests you sent and respond to requests for your items.</p>
+</header>
+
+@if (actionError(); as message) {
+  <p class="ss-error" role="alert">{{ message }}</p>
+}
+
+<mat-tab-group>
+  <mat-tab label="Sent">
+    <ng-container *ngTemplateOutlet="requestList; context: { rows: sent(), error: sentError(), incoming: false }" />
+  </mat-tab>
+  <mat-tab [label]="pendingCount() ? 'Received (' + pendingCount() + ')' : 'Received'">
+    <ng-container *ngTemplateOutlet="requestList; context: { rows: received(), error: receivedError(), incoming: true }" />
+  </mat-tab>
+</mat-tab-group>
+
+<ng-template #requestList let-rows="rows" let-error="error" let-incoming="incoming">
+  <div class="list">
+    @if (loading()) {
+      <p class="ss-state" role="status">Loading requests…</p>
+    } @else if (error) {
+      <p class="ss-error" role="alert">{{ error }}</p>
+    } @else {
+      @for (request of rows; track request.id) {
+        <mat-card class="card">
+          <mat-card-content class="card-body">
+            @if (request.item.thumbnail_url; as path) {
+              <img class="photo" [src]="itemsApi.imageUrl(path)" alt="" loading="lazy" />
+            } @else {
+              <div class="photo placeholder">No photo</div>
+            }
+            <div>
+              <div class="summary">
+                <h2>{{ request.item.name }}</h2>
+                <app-borrowing-status-chip [status]="request.status" />
+              </div>
+              <p class="meta">From {{ request.requested_start_date | date: 'd MMM y' }} to {{ request.requested_end_date | date: 'd MMM y' }}</p>
+              @if (incoming) {
+                <p class="meta">
+                  Requested by {{ request.borrower_name }}
+                  @if (request.borrower_email; as email) {
+                    · <a [href]="'mailto:' + email">{{ email }}</a>
+                  }
+                </p>
+              } @else {
+                <p class="meta">Owner: {{ request.owner_name }}</p>
+              }
+              @if (request.message) {
+                <p class="meta note"><strong>Message:</strong> {{ request.message }}</p>
+              }
+              @if (request.response_note) {
+                <p class="meta note"><strong>Note from owner:</strong> {{ request.response_note }}</p>
+              }
+            </div>
+          </mat-card-content>
+          @if (request.status === 'PENDING') {
+            <mat-card-actions>
+              @if (incoming) {
+                <button mat-flat-button type="button" [disabled]="busy()" (click)="approve(request)">Approve</button>
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="reject(request)">Reject</button>
+              } @else {
+                <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel(request)">Cancel request</button>
+              }
+            </mat-card-actions>
+          }
+        </mat-card>
+      } @empty {
+        <div class="ss-panel">
+          @if (incoming) {
+            <p>No one has requested your items yet.</p>
+          } @else {
+            <p>You have not sent any requests yet.</p>
+            <a mat-stroked-button routerLink="/discover">Discover items</a>
+          }
+        </div>
+      }
+    }
+  </div>
+</ng-template>

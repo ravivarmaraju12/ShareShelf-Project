@@ -4,6 +4,9 @@ import kycRoutes from './modules/kyc/kyc.routes';
 import categoriesRoutes from './modules/categories/categories.routes';
 import itemsRoutes from './modules/items/items.routes';
 import discoveryRoutes from './modules/discovery/discovery.routes';
+import borrowingRequestsRoutes from './modules/borrowing-requests/borrowing-requests.routes';
+import borrowingsRoutes from './modules/borrowings/borrowings.routes';
+import profileRoutes from './modules/profile/profile.routes';
 
 const router = Router();
 
@@ -12,5 +15,8 @@ router.use('/kyc', kycRoutes);
 router.use('/categories', categoriesRoutes);
 router.use('/items', itemsRoutes);
 router.use('/discovery', discoveryRoutes);
+router.use('/borrowing-requests', borrowingRequestsRoutes);
+router.use('/borrowings', borrowingsRoutes);
+router.use('/profile', profileRoutes);
 
 export default router;

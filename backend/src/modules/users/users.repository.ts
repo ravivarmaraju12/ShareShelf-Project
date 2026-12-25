@@ -12,6 +12,25 @@ export interface UserRow {
 
 export type PublicUser = Omit<UserRow, 'password_hash'>;
 
+interface LocationRow {
+  id: number;
+  location_latitude: string | number | null;
+  location_longitude: string | number | null;
+}
+
+interface ProfileRow extends LocationRow {
+  name: string;
+  email: string;
+  phone: string | null;
+  created_at: Date;
+  location_updated_at: Date | null;
+}
+
+function toLocation(row: Omit<LocationRow, 'id'> | undefined) {
+  if (!row || row.location_latitude === null || row.location_longitude === null) return null;
+  return { lat: Number(row.location_latitude), lng: Number(row.location_longitude) };
+}
+
 export interface NewUser {
   name: string;
   email: string;
@@ -19,13 +38,49 @@ export interface NewUser {
   phone?: string | null;
 }
 
+const authColumns = ['id', 'name', 'email', 'password_hash', 'phone', 'account_status', 'created_at'] as const;
+
 export const usersRepository = {
   findByEmail(email: string) {
-    return db<UserRow>('users').where({ email }).first();
+    return db<UserRow>('users').where({ email }).first(...authColumns);
   },
 
   findById(id: number) {
-    return db<UserRow>('users').where({ id }).first();
+    return db<UserRow>('users').where({ id }).first(...authColumns);
+  },
+
+  async findProfile(id: number) {
+    const row = await db<ProfileRow>('users').where({ id }).first(
+      'name', 'email', 'phone', 'created_at', 'location_updated_at',
+      'location_latitude', 'location_longitude',
+    );
+    if (!row) return undefined;
+    return {
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      location: toLocation(row),
+      location_updated_at: row.location_updated_at,
+      created_at: row.created_at,
+    };
+  },
+
+  updateDetails(id: number, details: { name: string; phone: string | null }) {
+    return db<ProfileRow>('users').where({ id }).update(details);
+  },
+
+  updateLocation(id: number, lat: number, lng: number) {
+    return db('users').where({ id }).update({
+      location_latitude: lat,
+      location_longitude: lng,
+      location_updated_at: db.fn.now(),
+    });
+  },
+
+  async findLocation(id: number) {
+    const row = await db<LocationRow>('users').where({ id })
+      .first('location_latitude', 'location_longitude');
+    return toLocation(row);
   },
 
   async create(data: NewUser): Promise<number> {
