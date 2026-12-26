@@ -53,6 +53,7 @@
               {{ item.category_name }} &middot; {{ conditionLabel(item.item_condition) }}
             </p>
             <h2>{{ item.name }}</h2>
+            <p class="meta">Price: {{ item.price_per_day | price }}</p>
             <p class="area">
               <span class="area-label">Pickup area</span> {{ item.approximate_location }}
             </p>

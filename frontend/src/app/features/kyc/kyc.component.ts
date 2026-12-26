@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -56,9 +56,10 @@ export class KycComponent implements OnInit {
       '',
       [
         Validators.required,
-        Validators.minLength(7),
-        Validators.maxLength(20),
-        Validators.pattern(/^[0-9+()\-\s]+$/),
+        (control: AbstractControl<string>) => {
+          const phone = control.value.trim();
+          return phone.length <= 20 && /^\+?[0-9\s\-()]{7,20}$/.test(phone) ? null : { phone: true };
+        },
       ],
     ],
     identity_type: ['', [Validators.required]],

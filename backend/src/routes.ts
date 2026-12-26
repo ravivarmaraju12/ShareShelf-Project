@@ -7,6 +7,7 @@ import discoveryRoutes from './modules/discovery/discovery.routes';
 import borrowingRequestsRoutes from './modules/borrowing-requests/borrowing-requests.routes';
 import borrowingsRoutes from './modules/borrowings/borrowings.routes';
 import profileRoutes from './modules/profile/profile.routes';
+import dashboardRoutes from './modules/dashboard/dashboard.routes';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use('/discovery', discoveryRoutes);
 router.use('/borrowing-requests', borrowingRequestsRoutes);
 router.use('/borrowings', borrowingsRoutes);
 router.use('/profile', profileRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 export default router;

@@ -17,6 +17,8 @@ export interface RequestView {
   owner_name: string;
   borrower_name: string;
   borrower_email: string;
+  borrower_phone: string | null;
+  price_per_day: string | number;
 }
 
 export type CreateOutcome =
@@ -43,6 +45,7 @@ function selectViews() {
     .join('items as i', 'i.id', 'r.item_id')
     .join('users as b', 'b.id', 'r.borrower_id')
     .join('users as o', 'o.id', 'i.owner_id')
+    .leftJoin('kyc_verifications as k', 'k.user_id', 'r.borrower_id')
     .select(
       'r.id',
       'r.status',
@@ -59,6 +62,8 @@ function selectViews() {
       'o.name as owner_name',
       'b.name as borrower_name',
       'b.email as borrower_email',
+      'k.phone_number as borrower_phone',
+      'r.price_per_day',
     );
 }
 
@@ -86,7 +91,7 @@ export const borrowingRequestsRepository = {
         .where({ id: input.itemId })
         .whereNull('deleted_at')
         .forUpdate()
-        .first('id', 'owner_id', 'availability_status');
+        .first('id', 'owner_id', 'availability_status', 'price_per_day');
       if (!item) return { kind: 'ITEM_NOT_FOUND' };
       if (item.owner_id === input.borrowerId) return { kind: 'OWN_ITEM' };
       if (item.availability_status !== AVAILABILITY_STATUS.AVAILABLE) {
@@ -104,6 +109,7 @@ export const borrowingRequestsRepository = {
         requested_start_date: input.startDate,
         requested_end_date: input.endDate,
         message: input.message ?? null,
+        price_per_day: item.price_per_day,
       });
       return { kind: 'CREATED', id };
     });

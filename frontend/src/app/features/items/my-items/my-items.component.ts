@@ -11,10 +11,11 @@ import {
   ConfirmDialogData,
 } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusChipComponent } from '../../../shared/components/status-chip/status-chip.component';
+import { PricePipe } from '../../../shared/pipes/price.pipe';
 
 @Component({
   selector: 'app-my-items',
-  imports: [RouterLink, MatButtonModule, MatCardModule, StatusChipComponent],
+  imports: [RouterLink, MatButtonModule, MatCardModule, StatusChipComponent, PricePipe],
   templateUrl: './my-items.component.html',
   styleUrls: ['./my-items.component.scss'],
 })

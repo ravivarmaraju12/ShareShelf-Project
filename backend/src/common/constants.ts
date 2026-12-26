@@ -32,6 +32,7 @@ export type AvailabilityStatus = (typeof AVAILABILITY_STATUS)[keyof typeof AVAIL
 export const OWNER_SETTABLE_AVAILABILITY = ['AVAILABLE', 'UNAVAILABLE'] as const;
 
 export const MAX_IMAGES_PER_ITEM = 5;
+export const MAX_PRICE_PER_DAY = 100000;
 
 export const ITEM_IMAGE_URL_PREFIX = '/files/items';
 
@@ -44,7 +45,14 @@ export const REQUEST_STATUS = {
   CANCELLED: 'CANCELLED',
 } as const;
 
-export const BORROWING_STATUSES = ['ACTIVE', 'RETURN_PENDING', 'COMPLETED'] as const;
+export const BORROWING_STATUS = {
+  ACTIVE: 'ACTIVE',
+  RETURN_PENDING: 'RETURN_PENDING',
+  COMPLETED: 'COMPLETED',
+} as const;
+export const BORROWING_STATUSES = [
+  BORROWING_STATUS.ACTIVE, BORROWING_STATUS.RETURN_PENDING, BORROWING_STATUS.COMPLETED,
+] as const;
 export type BorrowingStatus = (typeof BORROWING_STATUSES)[number];
 
 export const MAX_REQUEST_MESSAGE = 500;

@@ -4,7 +4,11 @@
   <p class="ss-lead">See what you have borrowed and what you have lent to other members.</p>
 </header>
 
-<mat-tab-group>
+@if (actionError(); as message) {
+  <p class="ss-error" role="alert">{{ message }}</p>
+}
+
+<mat-tab-group [selectedIndex]="initialTab">
   @for (tab of tabs; track tab.role) {
     <mat-tab [label]="tab.label">
       <div class="list">
@@ -12,39 +16,76 @@
           <p class="ss-state" role="status">Loading borrowings…</p>
         } @else if (tab.error(); as message) {
           <p class="ss-error" role="alert">{{ message }}</p>
+        } @else if (!tab.rows().length) {
+          <p class="ss-panel">{{ tab.empty }}</p>
         } @else {
-          @for (borrowing of tab.rows(); track borrowing.id) {
-            <mat-card class="card">
-              <mat-card-content class="card-body">
-                @if (borrowing.item.thumbnail_url; as path) {
-                  <img class="photo" [src]="itemsApi.imageUrl(path)" alt="" loading="lazy" />
-                } @else {
-                  <div class="photo placeholder">No photo</div>
-                }
-                <div>
-                  <div class="summary">
-                    <h2>{{ borrowing.item.name }}</h2>
-                    <app-borrowing-status-chip [status]="borrowing.status" />
-                  </div>
-                  <p class="meta">From {{ borrowing.start_date | date: 'd MMM y' }} to {{ borrowing.due_date | date: 'd MMM y' }}</p>
-                  @if (tab.role === 'borrowed') {
-                    <p class="meta">Owner: {{ borrowing.owner_name }}</p>
-                  } @else {
-                    <p class="meta">
-                      Borrower: {{ borrowing.borrower_name }}
-                      @if (borrowing.borrower_email; as email) {
-                        · <a [href]="'mailto:' + email">{{ email }}</a>
+          @for (group of tab.groups(); track group.label) {
+            @if (group.rows.length) {
+              <section class="borrowing-group">
+                <h2>{{ group.label }}</h2>
+                @for (borrowing of group.rows; track borrowing.id) {
+                  <mat-card class="card">
+                    <mat-card-content class="card-body">
+                      @if (borrowing.item.thumbnail_url; as path) {
+                        <img class="photo" [src]="itemsApi.imageUrl(path)" alt="" loading="lazy" />
+                      } @else {
+                        <div class="photo placeholder">No photo</div>
                       }
-                    </p>
-                  }
-                  @if (isOverdue(borrowing)) {
-                    <p class="meta overdue">Overdue</p>
-                  }
-                </div>
-              </mat-card-content>
-            </mat-card>
-          } @empty {
-            <p class="ss-panel">{{ tab.empty }}</p>
+                      <div>
+                        <div class="summary">
+                          <h3>{{ borrowing.item.name }}</h3>
+                          <app-borrowing-status-chip [status]="borrowing.status" />
+                        </div>
+                        <p class="meta">From {{ borrowing.start_date | date: 'd MMM y' }} to {{ borrowing.due_date | date: 'd MMM y' }}</p>
+                        <p class="meta">Price: {{ borrowing.price_per_day | price }}</p>
+                        @if (tab.role === 'borrowed') {
+                          <p class="meta">Owner: {{ borrowing.owner_name }}</p>
+                        } @else {
+                          <p class="meta">
+                            Borrower: {{ borrowing.borrower_name }}
+                            @if (borrowing.borrower_email; as email) {
+                              · <a [href]="'mailto:' + email">{{ email }}</a>
+                            }
+                            @if (borrowing.borrower_phone; as phone) {
+                              · <a [href]="phoneHref(phone)">{{ phone }}</a>
+                            } @else {
+                              · Phone not provided
+                            }
+                          </p>
+                        }
+                        @if (isOverdue(borrowing)) {
+                          <p class="meta overdue">Overdue</p>
+                        }
+                        @if (borrowing.status === 'RETURN_PENDING') {
+                          @if (tab.role === 'borrowed') {
+                            <p class="meta">You marked this as returned on {{ borrowing.returned_at | date: 'd MMM y' }}. Waiting for the owner to confirm.</p>
+                          } @else {
+                            <p class="meta">Returned by {{ borrowing.borrower_name }} on {{ borrowing.returned_at | date: 'd MMM y' }}</p>
+                          }
+                        } @else if (borrowing.status === 'ACTIVE' && tab.role === 'lent') {
+                          <p class="meta">Not returned yet</p>
+                        } @else if (borrowing.status === 'COMPLETED' && borrowing.returned_at) {
+                          <p class="meta">Returned on {{ borrowing.returned_at | date: 'd MMM y' }}</p>
+                        }
+                      </div>
+                    </mat-card-content>
+                    @if (tab.role === 'borrowed' && borrowing.status === 'ACTIVE') {
+                      <mat-card-actions align="end">
+                        <button mat-flat-button type="button" [disabled]="busy()" (click)="returnItem(tab, borrowing)">
+                          Mark as returned
+                        </button>
+                      </mat-card-actions>
+                    } @else if (tab.role === 'lent' && borrowing.status === 'RETURN_PENDING') {
+                      <mat-card-actions align="end">
+                        <button mat-flat-button type="button" [disabled]="busy()" (click)="returnItem(tab, borrowing)">
+                          Confirm return
+                        </button>
+                      </mat-card-actions>
+                    }
+                  </mat-card>
+                }
+              </section>
+            }
           }
         }
       </div>

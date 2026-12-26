@@ -8,7 +8,7 @@
   <p class="ss-error" role="alert">{{ message }}</p>
 }
 
-<mat-tab-group>
+<mat-tab-group [selectedIndex]="initialTab">
   <mat-tab label="Sent">
     <ng-container *ngTemplateOutlet="requestList; context: { rows: sent(), error: sentError(), incoming: false }" />
   </mat-tab>
@@ -38,11 +38,17 @@
                 <app-borrowing-status-chip [status]="request.status" />
               </div>
               <p class="meta">From {{ request.requested_start_date | date: 'd MMM y' }} to {{ request.requested_end_date | date: 'd MMM y' }}</p>
+              <p class="meta">Price at the time of request: {{ request.price_per_day | price }}</p>
               @if (incoming) {
                 <p class="meta">
                   Requested by {{ request.borrower_name }}
                   @if (request.borrower_email; as email) {
                     · <a [href]="'mailto:' + email">{{ email }}</a>
+                  }
+                  @if (request.borrower_phone; as phone) {
+                    · <a [href]="phoneHref(phone)">{{ phone }}</a>
+                  } @else {
+                    · Phone not provided
                   }
                 </p>
               } @else {

@@ -50,10 +50,13 @@ export const usersRepository = {
   },
 
   async findProfile(id: number) {
-    const row = await db<ProfileRow>('users').where({ id }).first(
-      'name', 'email', 'phone', 'created_at', 'location_updated_at',
-      'location_latitude', 'location_longitude',
-    );
+    const row = await db<ProfileRow>('users as u')
+      .leftJoin('kyc_verifications as k', 'k.user_id', 'u.id')
+      .where('u.id', id)
+      .first(
+        'u.name', 'u.email', 'k.phone_number as phone', 'u.created_at', 'u.location_updated_at',
+        'u.location_latitude', 'u.location_longitude',
+      );
     if (!row) return undefined;
     return {
       name: row.name,
@@ -65,8 +68,8 @@ export const usersRepository = {
     };
   },
 
-  updateDetails(id: number, details: { name: string; phone: string | null }) {
-    return db<ProfileRow>('users').where({ id }).update(details);
+  updateDetails(id: number, { name }: { name: string }) {
+    return db<ProfileRow>('users').where({ id }).update({ name });
   },
 
   updateLocation(id: number, lat: number, lng: number) {

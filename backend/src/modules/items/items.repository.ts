@@ -8,6 +8,7 @@ export interface ItemRecord {
   name: string;
   description: string;
   item_condition: ItemCondition;
+  price_per_day: string | number;
   // MySQL returns DECIMAL columns as strings, so the service converts them with Number().
   pickup_latitude: string | number;
   pickup_longitude: string | number;
@@ -22,6 +23,7 @@ export interface ItemData {
   category_id: number;
   description: string;
   item_condition: ItemCondition;
+  price_per_day: number;
   pickup_latitude: number;
   pickup_longitude: number;
   approximate_location: string;
@@ -38,6 +40,7 @@ function selectItems() {
       'items.name',
       'items.description',
       'items.item_condition',
+      'items.price_per_day',
       'items.pickup_latitude',
       'items.pickup_longitude',
       'items.approximate_location',

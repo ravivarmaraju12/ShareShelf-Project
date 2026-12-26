@@ -18,12 +18,13 @@ import { conditionLabel } from '../../../core/models/item.model';
 import { LatLng } from '../../../core/models/location.model';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { LocationEditorComponent } from '../../../shared/components/location-editor/location-editor.component';
+import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { ChangeLocationDialogComponent } from '../change-location-dialog/change-location-dialog.component';
 
 @Component({
   selector: 'app-discover',
   imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatButtonToggleModule,
-    MatCardModule, MatDialogModule, MatFormFieldModule, MatInputModule, LocationEditorComponent],
+    MatCardModule, MatDialogModule, MatFormFieldModule, MatInputModule, LocationEditorComponent, PricePipe],
   templateUrl: './discover.component.html',
   styleUrls: ['./discover.component.scss'],
 })

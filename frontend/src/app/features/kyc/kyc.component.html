@@ -70,8 +70,8 @@
 
           <mat-form-field appearance="outline">
             <mat-label>Phone number</mat-label>
-            <input matInput formControlName="phone_number" autocomplete="tel" />
-            <mat-error>Enter 7 to 20 digits (you can use + ( ) - and spaces)</mat-error>
+            <input matInput type="tel" formControlName="phone_number" autocomplete="tel" required />
+            <mat-error>Enter a valid phone number</mat-error>
           </mat-form-field>
 
           <mat-form-field appearance="outline">

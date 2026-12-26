@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,10 +15,18 @@ import { DiscoveryItemDetail } from '../../../core/models/discovery.model';
 import { conditionLabel } from '../../../core/models/item.model';
 import { apiErrorMessage } from '../../../core/utils/api-error';
 import { localToday } from '../../../core/utils/local-date';
+import { PricePipe, formatInr } from '../../../shared/pipes/price.pipe';
+
+function utcDate(value: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  const time = date.getTime();
+  return Number.isFinite(time) && date.toISOString().slice(0, 10) === value ? time : null;
+}
 
 @Component({
   selector: 'app-discover-detail',
-  imports: [RouterLink, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [RouterLink, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, PricePipe],
   templateUrl: './discover-detail.component.html',
   styleUrls: ['./discover-detail.component.scss'],
 })
@@ -44,6 +52,17 @@ export class DiscoverDetailComponent implements OnInit {
   readonly itemsApi = inject(ItemsService);
   readonly conditionLabel = conditionLabel;
   readonly item = signal<DiscoveryItemDetail | null>(null);
+  private readonly dates = toSignal(this.requestForm.valueChanges);
+  readonly estimate = computed(() => {
+    const price = this.item()?.price_per_day ?? 0;
+    const { start, end } = this.dates() ?? {};
+    if (price <= 0 || !start || !end || start < localToday()) return null;
+    const from = utcDate(start);
+    const to = utcDate(end);
+    if (from === null || to === null || to < from) return null;
+    const days = (to - from) / 86_400_000 + 1;
+    return { days, total: formatInr((Math.round(price * 100) * days) / 100) };
+  });
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly photoIndex = signal(0);

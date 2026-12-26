@@ -37,6 +37,7 @@ function toDto(item: ItemRecord, images: ImageRecord[]) {
     name: item.name,
     description: item.description,
     item_condition: item.item_condition,
+    price_per_day: Number(item.price_per_day),
     pickup_latitude: Number(item.pickup_latitude),
     pickup_longitude: Number(item.pickup_longitude),
     approximate_location: item.approximate_location,

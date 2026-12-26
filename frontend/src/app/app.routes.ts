@@ -23,6 +23,11 @@ export const routes: Routes = [
       import('./layout/shell.component').then((m) => m.ShellComponent),
     children: [
       {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+      },
+      {
         path: 'kyc',
         loadComponent: () =>
           import('./features/kyc/kyc.component').then((m) => m.KycComponent),

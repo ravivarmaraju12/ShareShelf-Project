@@ -1,7 +1,7 @@
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -11,17 +11,21 @@ import { BorrowingRequestsService } from '../../../core/borrowing/borrowing-requ
 import { ItemsService } from '../../../core/items/items.service';
 import { BorrowingRequest } from '../../../core/models/borrowing.model';
 import { apiErrorMessage } from '../../../core/utils/api-error';
+import { phoneHref } from '../../../core/utils/phone';
+import { PricePipe } from '../../../shared/pipes/price.pipe';
 import { BorrowingStatusChipComponent } from '../../../shared/components/borrowing-status-chip/borrowing-status-chip.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { RejectDialogComponent, RejectDialogResult } from '../reject-dialog/reject-dialog.component';
 
 @Component({
   selector: 'app-requests',
-  imports: [DatePipe, NgTemplateOutlet, RouterLink, MatButtonModule, MatCardModule, MatTabsModule, BorrowingStatusChipComponent],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, MatButtonModule, MatCardModule, MatTabsModule, BorrowingStatusChipComponent, PricePipe],
   templateUrl: './requests.component.html',
   styleUrls: ['../borrowing-list.scss', './requests.component.scss'],
 })
 export class RequestsComponent implements OnInit {
+  readonly initialTab = inject(ActivatedRoute).snapshot.queryParamMap.get('tab') === 'received' ? 1 : 0;
+  readonly phoneHref = phoneHref;
   private readonly api = inject(BorrowingRequestsService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);

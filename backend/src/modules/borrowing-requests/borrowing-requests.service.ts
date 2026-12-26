@@ -29,7 +29,10 @@ async function toDtos(rows: RequestView[], viewerId: number) {
       },
       owner_name: row.owner_name,
       borrower_name: row.borrower_name,
-      ...(row.owner_id === viewerId ? { borrower_email: row.borrower_email } : {}),
+      price_per_day: Number(row.price_per_day),
+      ...(row.owner_id === viewerId && row.borrower_id !== viewerId
+        ? { borrower_email: row.borrower_email, borrower_phone: row.borrower_phone }
+        : {}),
     };
   });
 }

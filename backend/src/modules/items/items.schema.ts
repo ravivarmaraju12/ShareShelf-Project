@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ITEM_CONDITIONS, OWNER_SETTABLE_AVAILABILITY } from '../../common/constants';
+import { ITEM_CONDITIONS, MAX_PRICE_PER_DAY, OWNER_SETTABLE_AVAILABILITY } from '../../common/constants';
 import { latitudeSchema, longitudeSchema } from '../../common/coordinates';
 
 export const itemSchema = z.object({
@@ -7,6 +7,10 @@ export const itemSchema = z.object({
   category_id: z.coerce.number().int().positive(),
   description: z.string().trim().min(10).max(1000),
   item_condition: z.enum(ITEM_CONDITIONS),
+  price_per_day: z
+    .union([z.number(), z.string().trim().min(1)])
+    .pipe(z.coerce.number<string | number>().min(0).max(MAX_PRICE_PER_DAY))
+    .transform((n) => Math.round(n * 100) / 100),
   pickup_latitude: latitudeSchema,
   pickup_longitude: longitudeSchema,
   approximate_location: z.string().trim().min(2).max(150),

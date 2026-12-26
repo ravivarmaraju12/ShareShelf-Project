@@ -80,6 +80,7 @@
                   <mat-card-content>
                     <p>{{ item.category_name }} &middot; {{ conditionLabel(item.item_condition) }}</p>
                     <h3>{{ item.name }}</h3>
+                    <p>Price: {{ item.price_per_day | price }}</p>
                     <p>Pickup area: {{ item.approximate_location }}</p>
                   </mat-card-content>
                 </mat-card>

@@ -24,11 +24,14 @@
           <input matInput type="email" formControlName="email" />
           <mat-hint>Your email is your login and cannot be changed here</mat-hint>
         </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Phone (optional)</mat-label>
-          <input matInput type="tel" formControlName="phone" autocomplete="tel" />
-          <mat-error>Enter a valid phone number using 7 to 20 characters</mat-error>
-        </mat-form-field>
+        <div>
+          @if (profile.phone; as phone) {
+            <p>Contact number: {{ phone }}</p>
+            <p>This is the number from your identity details. Change it on the <a routerLink="/kyc">Identity page</a>.</p>
+          } @else {
+            <p>Not added yet. Add it on the <a routerLink="/kyc">Identity page</a>.</p>
+          }
+        </div>
         @if (saveError(); as message) {
           <p class="ss-error" role="alert">{{ message }}</p>
         }

@@ -23,6 +23,7 @@ export interface DiscoveryItem {
   category_id: number;
   category_name: string;
   item_condition: string;
+  price_per_day: number;
   approximate_location: string;
   distance_km: number; // already rounded up to 0.5 km by the server
   band: DiscoveryBand;
@@ -44,6 +45,7 @@ export interface DiscoveryItemDetail {
   category_id: number;
   category_name: string;
   item_condition: string;
+  price_per_day: number;
   approximate_location: string;
   owner_name: string;
   images: ItemImage[];

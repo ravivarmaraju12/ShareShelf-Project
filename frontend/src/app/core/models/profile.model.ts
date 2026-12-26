@@ -13,5 +13,4 @@ export type ProfileDetails = Omit<Profile, 'location'>;
 
 export interface ProfileDetailsUpdate {
   name: string;
-  phone?: string;
 }

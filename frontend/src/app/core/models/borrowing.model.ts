@@ -20,6 +20,8 @@ export interface BorrowingRequest {
   owner_name: string;
   borrower_name: string;
   borrower_email?: string;
+  borrower_phone?: string | null;
+  price_per_day: number;
 }
 
 export interface Borrowing {
@@ -33,6 +35,8 @@ export interface Borrowing {
   owner_name: string;
   borrower_name: string;
   borrower_email?: string;
+  borrower_phone?: string | null;
+  price_per_day: number;
 }
 
 export interface NewBorrowingRequest {

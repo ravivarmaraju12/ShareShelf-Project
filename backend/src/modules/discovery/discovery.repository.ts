@@ -22,6 +22,7 @@ export interface DiscoveryRow {
   category_name: string;
   name: string;
   item_condition: ItemCondition;
+  price_per_day: string | number;
   approximate_location: string;
   distance_km: number;
 }
@@ -33,6 +34,7 @@ export interface DiscoveryDetailRow {
   name: string;
   description: string;
   item_condition: ItemCondition;
+  price_per_day: string | number;
   approximate_location: string;
   owner_name: string;
 }
@@ -62,6 +64,7 @@ function eligibleWithDistance(q: DistanceQuery) {
       'c.name as category_name',
       'i.name',
       'i.item_condition',
+      'i.price_per_day',
       'i.approximate_location',
       distance,
     );
@@ -125,6 +128,7 @@ export const discoveryRepository = {
         'i.name',
         'i.description',
         'i.item_condition',
+        'i.price_per_day',
         'i.approximate_location',
         'u.name as owner_name',
       );

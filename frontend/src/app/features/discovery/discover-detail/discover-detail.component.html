@@ -10,6 +10,7 @@
       <p class="ss-eyebrow">{{ detail.category_name }} &middot; {{ conditionLabel(detail.item_condition) }}</p>
       <h1 class="ss-heading">{{ detail.name }}</h1>
       <p class="ss-lead">Listed by {{ detail.owner_name }}</p>
+      <p>Price: {{ detail.price_per_day | price }}</p>
     </header>
 
     <div class="layout">
@@ -53,6 +54,11 @@
         </div>
       } @else {
         <form [formGroup]="requestForm" (ngSubmit)="requestBorrowing()" novalidate>
+          @if (detail.price_per_day === 0) {
+            <p>This item is free to borrow.</p>
+          } @else {
+            <p>Price: {{ detail.price_per_day | price }}</p>
+          }
           <div class="date-fields">
             <mat-form-field appearance="outline" [floatLabel]="'always'">
               <mat-label>Start date</mat-label>
@@ -65,6 +71,12 @@
               <mat-error>Choose an end date.</mat-error>
             </mat-form-field>
           </div>
+          @if (estimate(); as cost) {
+            <p class="ss-state" aria-live="polite">
+              Estimated total: {{ cost.total }} for {{ cost.days }} {{ cost.days === 1 ? 'day' : 'days' }}.
+              Payment is arranged directly with the owner; ShareShelf does not take payments.
+            </p>
+          }
           <mat-form-field appearance="outline">
             <mat-label>Message (optional)</mat-label>
             <textarea matInput formControlName="message" [maxlength]="maxMessage" rows="3"></textarea>

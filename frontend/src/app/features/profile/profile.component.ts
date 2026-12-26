@@ -5,6 +5,7 @@ import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors } f
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
 import { MyLocationService } from '../../core/location/my-location.service';
@@ -18,16 +19,10 @@ function validateName(control: AbstractControl<string>): ValidationErrors | null
   return length >= 2 && length <= 100 ? null : { name: true };
 }
 
-function validatePhone(control: AbstractControl<string>): ValidationErrors | null {
-  const phone = control.value.trim();
-  return !phone || (phone.length <= 20 && /^\+?[0-9\s\-()]{7,20}$/.test(phone))
-    ? null : { phone: true };
-}
-
 @Component({
   selector: 'app-profile',
   imports: [DatePipe, DecimalPipe, ReactiveFormsModule, MatButtonModule,
-    MatFormFieldModule, MatInputModule, LocationEditorComponent],
+    MatFormFieldModule, MatInputModule, RouterLink, LocationEditorComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],
 })
@@ -41,7 +36,6 @@ export class ProfileComponent implements OnInit {
   readonly form = this.fb.nonNullable.group({
     name: ['', validateName],
     email: [{ value: '', disabled: true }],
-    phone: ['', validatePhone],
   });
   readonly details = signal<ProfileDetails | null>(null);
   readonly loading = signal(false);
@@ -76,10 +70,10 @@ export class ProfileComponent implements OnInit {
     this.saveError.set(null);
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    const { name, phone } = this.form.getRawValue();
+    const { name } = this.form.getRawValue();
     const token = this.auth.token();
     this.saving.set(true);
-    this.profile.updateDetails({ name: name.trim(), phone: phone.trim() }).pipe(
+    this.profile.updateDetails({ name: name.trim() }).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.saving.set(false)),
     ).subscribe({
@@ -95,6 +89,6 @@ export class ProfileComponent implements OnInit {
 
   private setDetails({ name, email, phone, created_at, location_updated_at }: ProfileDetails): void {
     this.details.set({ name, email, phone, created_at, location_updated_at });
-    this.form.reset({ name, email, phone: phone ?? '' });
+    this.form.reset({ name, email });
   }
 }

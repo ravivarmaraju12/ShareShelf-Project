@@ -12,6 +12,7 @@ export interface Item {
   name: string;
   description: string;
   item_condition: string;
+  price_per_day: number;
   pickup_latitude: number;
   pickup_longitude: number;
   approximate_location: string;
@@ -26,6 +27,7 @@ export interface ItemInput {
   category_id: number;
   description: string;
   item_condition: string;
+  price_per_day: number;
   pickup_latitude: number;
   pickup_longitude: number;
   approximate_location: string;
@@ -51,5 +53,6 @@ export const conditionLabel = (value: string): string =>
 
 // Must match MAX_IMAGES_PER_ITEM and MAX_UPLOAD_MB on the backend.
 export const MAX_IMAGES_PER_ITEM = 5;
+export const MAX_PRICE_PER_DAY = 100000;
 export const ITEM_IMAGE_MAX_MB = 5;
 export const ITEM_IMAGE_ALLOWED_TYPES = ['image/jpeg', 'image/png'];

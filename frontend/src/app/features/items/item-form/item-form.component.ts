@@ -11,6 +11,7 @@ import { ItemsService } from '../../../core/items/items.service';
 import {
   Category,
   ITEM_CONDITION_OPTIONS,
+  MAX_PRICE_PER_DAY,
   ITEM_IMAGE_ALLOWED_TYPES,
   ITEM_IMAGE_MAX_MB,
   Item,
@@ -53,6 +54,7 @@ export class ItemFormComponent implements OnInit {
 
   readonly conditions = ITEM_CONDITION_OPTIONS;
   readonly maxImages = MAX_IMAGES_PER_ITEM;
+  readonly maxPrice = MAX_PRICE_PER_DAY;
   readonly maxMb = ITEM_IMAGE_MAX_MB;
 
   readonly categories = signal<Category[]>([]);
@@ -79,6 +81,9 @@ export class ItemFormComponent implements OnInit {
     }),
     category_id: new FormControl<number | null>(null, [Validators.required]),
     item_condition: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    price_per_day: new FormControl<number | null>(0, [
+      Validators.required, Validators.min(0), Validators.max(MAX_PRICE_PER_DAY),
+    ]),
     description: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.minLength(10), Validators.maxLength(1000)],
@@ -246,6 +251,7 @@ export class ItemFormComponent implements OnInit {
       category_id: v.category_id!,
       description: v.description.trim(),
       item_condition: v.item_condition,
+      price_per_day: v.price_per_day!,
       pickup_latitude: v.pickup.latitude!,
       pickup_longitude: v.pickup.longitude!,
       approximate_location: v.approximate_location.trim(),
@@ -257,6 +263,7 @@ export class ItemFormComponent implements OnInit {
       name: item.name,
       category_id: item.category_id,
       item_condition: item.item_condition,
+      price_per_day: item.price_per_day,
       description: item.description,
       approximate_location: item.approximate_location,
       pickup: { latitude: item.pickup_latitude, longitude: item.pickup_longitude },
