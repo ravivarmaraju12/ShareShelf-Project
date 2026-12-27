@@ -1,7 +1,6 @@
-import type { Coordinates } from '../../common/coordinates';
 import { NotFound } from '../../common/errors';
 import { usersRepository } from '../users/users.repository';
-import type { ProfileDetails } from './profile.schema';
+import type { ProfileDetails, ProfileLocation } from './profile.schema';
 
 async function get(id: number) {
   const profile = await usersRepository.findProfile(id);
@@ -18,8 +17,8 @@ export const profileService = {
     return profile;
   },
 
-  async updateLocation(id: number, { lat, lng }: Coordinates) {
-    await usersRepository.updateLocation(id, lat, lng);
+  async updateLocation(id: number, { lat, lng, label }: ProfileLocation) {
+    await usersRepository.updateLocation(id, lat, lng, label);
     return get(id);
   },
 };

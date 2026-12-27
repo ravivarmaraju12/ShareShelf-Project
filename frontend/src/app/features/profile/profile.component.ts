@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors } from '@angular/forms';
@@ -21,7 +21,7 @@ function validateName(control: AbstractControl<string>): ValidationErrors | null
 
 @Component({
   selector: 'app-profile',
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, MatButtonModule,
+  imports: [DatePipe, ReactiveFormsModule, MatButtonModule,
     MatFormFieldModule, MatInputModule, RouterLink, LocationEditorComponent],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss'],

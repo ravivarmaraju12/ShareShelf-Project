@@ -19,18 +19,19 @@ export class LocationEditorComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly initial = this.myLocation.location();
   readonly group = createLocationGroup(this.initial
-    ? { latitude: this.initial.lat, longitude: this.initial.lng }
+    ? { latitude: this.initial.lat, longitude: this.initial.lng, label: this.initial.label }
     : undefined);
+  readonly showingSaved = signal(this.initial !== null);
   readonly saved = output<void>();
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
   save(): void {
-    const { latitude, longitude } = this.group.getRawValue();
+    const { latitude, longitude, label } = this.group.getRawValue();
     if (this.saving() || this.group.invalid || latitude === null || longitude === null) return;
     this.error.set(null);
     this.saving.set(true);
-    this.myLocation.save(latitude, longitude).pipe(
+    this.myLocation.save(latitude, longitude, label).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => this.saving.set(false)),
     ).subscribe({
@@ -38,7 +39,9 @@ export class LocationEditorComponent {
         if (profile.location) this.group.reset({
           latitude: profile.location.lat,
           longitude: profile.location.lng,
+          label: profile.location.label,
         });
+        this.showingSaved.set(profile.location !== null);
         this.saved.emit();
       },
       error: (err) => this.error.set(apiErrorMessage(err)),

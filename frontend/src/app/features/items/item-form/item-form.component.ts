@@ -51,6 +51,7 @@ export class ItemFormComponent implements OnInit {
   private readonly categoriesApi = inject(CategoriesService);
   private readonly destroyRef = inject(DestroyRef);
   private nextKey = 0;
+  private autoFilledArea: string | null = null;
 
   readonly conditions = ITEM_CONDITION_OPTIONS;
   readonly maxImages = MAX_IMAGES_PER_ITEM;
@@ -135,6 +136,14 @@ export class ItemFormComponent implements OnInit {
 
   imageSrc(image: ItemImage): string {
     return this.itemsApi.imageUrl(image.url);
+  }
+
+  fillAreaName(label: string | null): void {
+    const area = this.form.controls.approximate_location;
+    if (label && (!area.value.trim() || area.value === this.autoFilledArea)) {
+      area.setValue(label);
+      this.autoFilledArea = label;
+    }
   }
 
   onFilesSelected(event: Event): void {
@@ -266,7 +275,11 @@ export class ItemFormComponent implements OnInit {
       price_per_day: item.price_per_day,
       description: item.description,
       approximate_location: item.approximate_location,
-      pickup: { latitude: item.pickup_latitude, longitude: item.pickup_longitude },
+      pickup: {
+        latitude: item.pickup_latitude,
+        longitude: item.pickup_longitude,
+        label: item.approximate_location,
+      },
     });
     this.existingImages.set(item.images);
   }

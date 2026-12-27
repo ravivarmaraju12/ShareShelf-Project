@@ -19,17 +19,17 @@ function toLocationError(err: GeolocationPositionError): LocationError {
     case err.PERMISSION_DENIED:
       return new LocationError(
         'denied',
-        'Location permission was denied. Enter the coordinates manually.',
+        'Location permission was denied. Search for a place instead.',
       );
     case err.TIMEOUT:
       return new LocationError(
         'timeout',
-        'Finding your location took too long. Try again or enter the coordinates manually.',
+        'Finding your location took too long. Try again or search for a place.',
       );
     default:
       return new LocationError(
         'unavailable',
-        'Your location is not available right now. Enter the coordinates manually.',
+        'Your location is not available right now. Search for a place instead.',
       );
   }
 }
@@ -42,7 +42,7 @@ export class LocationService {
         reject(
           new LocationError(
             'unsupported',
-            'Your browser does not support location. Enter the coordinates manually.',
+            'Your browser does not support location. Search for a place instead.',
           ),
         );
         return;

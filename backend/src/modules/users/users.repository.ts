@@ -23,6 +23,7 @@ interface ProfileRow extends LocationRow {
   email: string;
   phone: string | null;
   created_at: Date;
+  location_label: string | null;
   location_updated_at: Date | null;
 }
 
@@ -55,14 +56,15 @@ export const usersRepository = {
       .where('u.id', id)
       .first(
         'u.name', 'u.email', 'k.phone_number as phone', 'u.created_at', 'u.location_updated_at',
-        'u.location_latitude', 'u.location_longitude',
+        'u.location_latitude', 'u.location_longitude', 'u.location_label',
       );
     if (!row) return undefined;
+    const location = toLocation(row);
     return {
       name: row.name,
       email: row.email,
       phone: row.phone,
-      location: toLocation(row),
+      location: location ? { ...location, label: row.location_label } : null,
       location_updated_at: row.location_updated_at,
       created_at: row.created_at,
     };
@@ -72,10 +74,11 @@ export const usersRepository = {
     return db<ProfileRow>('users').where({ id }).update({ name });
   },
 
-  updateLocation(id: number, lat: number, lng: number) {
+  updateLocation(id: number, lat: number, lng: number, label: string | null) {
     return db('users').where({ id }).update({
       location_latitude: lat,
       location_longitude: lng,
+      location_label: label,
       location_updated_at: db.fn.now(),
     });
   },
