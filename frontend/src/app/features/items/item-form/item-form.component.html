@@ -70,7 +70,8 @@
           <mat-hint>For example: Indiranagar, Bengaluru</mat-hint>
           <mat-error>Enter the area name (2 to 150 characters)</mat-error>
         </mat-form-field>
-        <app-location-input [group]="form.controls.pickup" />
+        <app-location-input [group]="form.controls.pickup" [locked]="saving()"
+          (placeChosen)="fillAreaName($event)" />
       </section>
 
       <section class="ss-panel section photos" aria-labelledby="photos-heading">

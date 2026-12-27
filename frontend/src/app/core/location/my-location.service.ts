@@ -55,11 +55,11 @@ export class MyLocationService {
     });
   }
 
-  save(lat: number, lng: number): Observable<Profile> {
+  save(lat: number, lng: number, label: string | null): Observable<Profile> {
     return defer(() => {
       const token = this.auth.token();
       this.syncSession(token);
-      return this.profile.updateLocation({ lat, lng }).pipe(
+      return this.profile.saveLocation(lat, lng, label).pipe(
         filter(() => this.auth.token() === token),
         tap((profile) => {
           ++this.revision;
@@ -93,7 +93,8 @@ export class MyLocationService {
   ): void {
     const previous = this.saved();
     if (force || !previous || previous.location_updated_at !== location_updated_at ||
-        previous.location?.lat !== location?.lat || previous.location?.lng !== location?.lng) {
+        previous.location?.lat !== location?.lat || previous.location?.lng !== location?.lng ||
+        previous.location?.label !== location?.label) {
       this.saved.set({ location, location_updated_at });
     }
     this.loadError.set(null);

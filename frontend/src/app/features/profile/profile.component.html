@@ -48,13 +48,13 @@
       <h2 id="location-heading">Your location</h2>
       @if (location(); as saved) {
         <p class="ss-state">
-          Saved location: <strong>{{ saved.lat | number: '1.6-6' }}, {{ saved.lng | number: '1.6-6' }}</strong>
+          <strong>{{ saved.label || 'Location saved' }}</strong>
           @if (updatedAt(); as updated) {
             <br />Last updated {{ updated | date: 'medium' }}
           }
         </p>
       } @else {
-        <p class="ss-state">No location set yet.</p>
+        <p class="ss-state">No location saved yet</p>
       }
       <app-location-editor (saved)="locationSaved.set(true)" />
       @if (locationSaved()) {

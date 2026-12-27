@@ -1,9 +1,8 @@
 import { Router } from 'express';
-import { coordinatesSchema } from '../../common/coordinates';
 import { authenticate } from '../../middleware/authenticate';
 import { validate } from '../../middleware/validate';
 import { getProfile, updateProfile, updateProfileLocation } from './profile.controller';
-import { profileDetailsSchema } from './profile.schema';
+import { profileDetailsSchema, profileLocationSchema } from './profile.schema';
 
 const router = Router();
 router.use(authenticate, (_req, res, next) => {
@@ -12,6 +11,6 @@ router.use(authenticate, (_req, res, next) => {
 });
 router.get('/', getProfile);
 router.put('/', validate(profileDetailsSchema), updateProfile);
-router.put('/location', validate(coordinatesSchema), updateProfileLocation);
+router.put('/location', validate(profileLocationSchema), updateProfileLocation);
 
 export default router;

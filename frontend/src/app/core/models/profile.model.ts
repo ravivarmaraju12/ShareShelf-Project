@@ -4,7 +4,7 @@ export interface Profile {
   name: string;
   email: string;
   phone: string | null;
-  location: LatLng | null;
+  location: (LatLng & { label: string | null }) | null;
   location_updated_at: string | null;
   created_at: string;
 }

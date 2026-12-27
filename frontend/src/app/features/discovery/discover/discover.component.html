@@ -15,7 +15,7 @@
     <h1 class="ss-heading">Discover items</h1>
   </header>
   <div class="location-strip">
-    <span>Showing items near your saved location</span>
+    <span>Showing items near {{ location()?.label || 'your saved location' }}</span>
     <button mat-stroked-button type="button" (click)="changeLocation()">Change location</button>
   </div>
 

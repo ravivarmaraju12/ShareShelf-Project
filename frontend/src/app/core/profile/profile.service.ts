@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { map } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LatLng } from '../models/location.model';
 import { Profile, ProfileDetails, ProfileDetailsUpdate } from '../models/profile.model';
 
 @Injectable({ providedIn: 'root' })
@@ -19,7 +18,9 @@ export class ProfileService {
       .pipe(map(({ profile }) => profile));
   }
 
-  updateLocation(body: LatLng) {
+  saveLocation(lat: number, lng: number, label: string | null) {
+    const name = label?.trim();
+    const body = name ? { lat, lng, label: name } : { lat, lng };
     return this.http.put<{ profile: Profile }>(`${this.url}/location`, body)
       .pipe(map(({ profile }) => profile));
   }
