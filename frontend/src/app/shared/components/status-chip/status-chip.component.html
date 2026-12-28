@@ -1,0 +1,8 @@
+<span
+  class="chip"
+  [class.chip-available]="status() === 'AVAILABLE'"
+  [class.chip-unavailable]="status() === 'UNAVAILABLE'"
+  [class.chip-borrowed]="status() === 'BORROWED'"
+>
+  {{ label() }}
+</span>

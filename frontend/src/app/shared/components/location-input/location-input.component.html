@@ -1,0 +1,49 @@
+<div class="location-input">
+  @if (selection; as name) {
+    <div class="actions">
+      <p role="status">Selected: <strong>{{ name }}</strong></p>
+      <button mat-stroked-button type="button" (click)="change()" [disabled]="locked()">Change</button>
+    </div>
+  } @else {
+    <div class="actions search">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Search for an area or address</mat-label>
+        <input matInput type="text" autocomplete="off" [formControl]="query"
+          (keydown.enter)="search($event)" />
+      </mat-form-field>
+      <button mat-flat-button type="button" (click)="search()" [disabled]="searching() || locating() || locked()">
+        {{ searching() ? 'Searching…' : 'Search' }}
+      </button>
+    </div>
+
+    @if (error(); as message) {
+      <p class="ss-error" role="alert">{{ message }}</p>
+    }
+    @if (results(); as places) {
+      @if (places.length) {
+        <ul class="results" aria-label="Places found">
+          @for (place of places; track place) {
+            <li>
+              <button class="result" type="button" (click)="choose(place)">
+                <strong>{{ place.label }}</strong>
+                <span>{{ place.description }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p role="status">No places found. Try a nearby area or a city name.</p>
+      }
+    }
+
+    <button class="locate" mat-stroked-button type="button" (click)="useMyLocation()"
+      [disabled]="locating() || searching() || locked()">
+      {{ locating() ? 'Finding your location…' : 'Use my current location' }}
+    </button>
+  }
+
+  @if (group().invalid && group().touched) {
+    <p class="ss-error" role="alert">Search for a place or use your current location</p>
+  }
+  <small>Place search by OpenStreetMap</small>
+</div>

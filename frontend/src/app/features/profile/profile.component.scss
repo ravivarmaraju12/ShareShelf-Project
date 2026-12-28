@@ -1,0 +1,11 @@
+header { margin-bottom: 1.5rem; }
+h2 { margin-top: 0; }
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+}
+form { display: grid; gap: 0.65rem; }
+form > button { justify-self: start; }
+.privacy { color: var(--ss-muted); margin-bottom: 0; }

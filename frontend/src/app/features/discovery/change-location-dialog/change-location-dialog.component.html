@@ -1,0 +1,7 @@
+<h2 mat-dialog-title>Change location</h2>
+<mat-dialog-content>
+  <app-location-editor #editor (saved)="close(true)" />
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [disabled]="editor.saving()" (click)="close()">Close</button>
+</mat-dialog-actions>

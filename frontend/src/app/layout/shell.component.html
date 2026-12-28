@@ -1,0 +1,29 @@
+<header class="site-header">
+  <div class="site-bar">
+    <a class="brand" routerLink="/">
+      <span class="brand-mark" aria-hidden="true">S</span>
+      ShareShelf
+    </a>
+
+    <button class="account" mat-stroked-button type="button" [matMenuTriggerFor]="accountMenu">
+      Account
+      @if (auth.user(); as user) {
+        <span class="name" [title]="user.name"> · {{ user.name }}</span>
+      }
+    </button>
+    <mat-menu #accountMenu="matMenu" aria-label="Account">
+      <a mat-menu-item routerLink="/dashboard">Dashboard</a>
+      <a mat-menu-item routerLink="/profile">Profile</a>
+      <a mat-menu-item routerLink="/items">My items</a>
+      <a mat-menu-item routerLink="/requests">Requests</a>
+      <a mat-menu-item routerLink="/borrowings">Borrowings</a>
+      <a mat-menu-item routerLink="/kyc">Identity</a>
+      <mat-divider />
+      <button mat-menu-item type="button" (click)="logout()">Logout</button>
+    </mat-menu>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>

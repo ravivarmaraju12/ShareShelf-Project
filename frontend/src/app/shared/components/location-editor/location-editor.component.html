@@ -1,0 +1,11 @@
+<form [formGroup]="group" (ngSubmit)="save()" novalidate>
+  <app-location-input [group]="group" [locked]="saving()"
+    [unlabeledLocation]="showingSaved() ? 'your saved location' : 'your current location'"
+    (placeChosen)="showingSaved.set(false)" />
+  @if (error(); as message) {
+    <p class="ss-error" role="alert">{{ message }}</p>
+  }
+  <button mat-flat-button type="submit" [disabled]="group.invalid || saving()">
+    {{ saving() ? 'Saving…' : 'Save location' }}
+  </button>
+</form>

@@ -1,0 +1,148 @@
+<header>
+  <p class="ss-eyebrow">Your activity</p>
+  <h1 class="ss-heading">Dashboard</h1>
+  <p class="ss-lead">See what you’re lending, borrowing, and waiting on.</p>
+</header>
+
+@if (loading()) {
+  <p class="ss-state" role="status">Loading your dashboard…</p>
+} @else if (error(); as message) {
+  <p class="ss-error" role="alert">{{ message }}</p>
+  <button mat-stroked-button type="button" (click)="load()">Retry</button>
+} @else if (dashboard(); as overview) {
+  @let submitted = overview.kyc.status === 'VERIFIED';
+  <div class="dashboard-grid">
+    <mat-card>
+      <mat-card-content>
+        <h2>Identity</h2>
+        <p class="ss-state">{{ submitted ? 'Submitted' : 'Not submitted' }}</p>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-stroked-button routerLink="/kyc">{{ submitted ? 'View' : 'Submit identity details' }}</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h2>My items</h2>
+        <dl class="counts">
+          <div><dt>Total</dt><dd>{{ overview.items.total }}</dd></div>
+          <div><dt>Available</dt><dd>{{ overview.items.available }}</dd></div>
+          <div><dt>Unavailable</dt><dd>{{ overview.items.unavailable }}</dd></div>
+          <div><dt>Borrowed</dt><dd>{{ overview.items.borrowed }}</dd></div>
+        </dl>
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-stroked-button routerLink="/items">Manage items</a>
+        <a mat-flat-button routerLink="/items/new">List a new item</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h2>Requests to review</h2>
+        <p class="counter">{{ overview.requests_received.pending }} pending</p>
+        @if (overview.requests_received.latest.length) {
+          <ul>
+            @for (request of overview.requests_received.latest; track request.id) {
+              <li>
+                <strong>{{ request.item_name }}</strong>
+                <span>from {{ request.borrower_name }}</span>
+                <span>{{ request.requested_start_date | date: 'd MMM y' }} to {{ request.requested_end_date | date: 'd MMM y' }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">No pending requests.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-stroked-button routerLink="/requests" [queryParams]="{ tab: 'received' }">Review requests</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h2>My requests</h2>
+        <p class="counter">{{ overview.requests_sent.pending }} pending</p>
+        @if (overview.requests_sent.latest.length) {
+          <ul>
+            @for (request of overview.requests_sent.latest; track request.id) {
+              <li>
+                <div class="entry-heading">
+                  <strong>{{ request.item_name }}</strong>
+                  <app-borrowing-status-chip [status]="request.status" />
+                </div>
+                <span>Owner: {{ request.owner_name }}</span>
+                <span>{{ request.requested_start_date | date: 'd MMM y' }} to {{ request.requested_end_date | date: 'd MMM y' }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">You have not sent any requests.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-stroked-button routerLink="/requests">View my requests</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h2>Borrowing now</h2>
+        <p class="counter">{{ overview.borrowing.current }} current</p>
+        @if (overview.borrowing.latest.length) {
+          <ul>
+            @for (loan of overview.borrowing.latest; track loan.id) {
+              <li>
+                <div class="entry-heading">
+                  <strong>{{ loan.item_name }}</strong>
+                  <app-borrowing-status-chip [status]="loan.status" />
+                </div>
+                <span>Owner: {{ loan.owner_name }}</span>
+                <span>Due {{ loan.due_date | date: 'd MMM y' }}</span>
+                @if (loan.status === 'ACTIVE' && loan.due_date < today()) {
+                  <span class="overdue">Overdue</span>
+                }
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">You are not borrowing anything.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-stroked-button routerLink="/borrowings">View borrowings</a>
+      </mat-card-actions>
+    </mat-card>
+
+    <mat-card>
+      <mat-card-content>
+        <h2>Lending now</h2>
+        <p class="counter">{{ overview.lending.current }} current</p>
+        @if (overview.lending.awaiting_confirmation > 0) {
+          <p class="awaiting">{{ overview.lending.awaiting_confirmation }} awaiting your confirmation</p>
+        }
+        @if (overview.lending.latest.length) {
+          <ul>
+            @for (loan of overview.lending.latest; track loan.id) {
+              <li>
+                <div class="entry-heading">
+                  <strong>{{ loan.item_name }}</strong>
+                  <app-borrowing-status-chip [status]="loan.status" />
+                </div>
+                <span>Borrower: {{ loan.borrower_name }}</span>
+                <span>Due {{ loan.due_date | date: 'd MMM y' }}</span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="empty">None of your items are on loan.</p>
+        }
+      </mat-card-content>
+      <mat-card-actions>
+        <a mat-stroked-button routerLink="/borrowings" [queryParams]="{ tab: 'lent' }">View lending</a>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+}
